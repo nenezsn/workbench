@@ -1,0 +1,852 @@
+{
+  "schema_version": "1.0.0",
+  "as_of_date": "2026-12-05",
+  "timezone": "Asia/Hong_Kong",
+  "coverage": {
+    "from": "2026-10-05",
+    "to": "2026-12-05",
+    "exchange": "HKEX",
+    "target_currency": "HKD",
+    "selection": "每家公司、每家国际机构保留窗口内可公开核实的最新一条港股记录；不代表完整覆盖。国内券商及仅给出美股ADR美元目标价的记录不纳入。",
+    "latest_scope": "可公开查到且能同时核对港股目标价和评级的记录，不等于机构全部已发研报。"
+  },
+  "field_notes": {
+    "research_date": "用于排序的日期，以 date_basis 指明口径。",
+    "report_date": "能确认是报告日期时才填写；仅可确认披露或媒体日期时为 null。",
+    "report_title": "可核对的原题；report_topic 为中文主题标签。",
+    "report_url": "机构发布的公开研报或官方研究页面；只查到摘要或报道时为 null，请看 sources。",
+    "summary": "用中文转述公开可核对的核心观点，不提供付费研报全文。",
+    "target_price": "数值字段，均为港元每股，不以美股ADR目标换算。"
+  },
+  "report_count": 28,
+  "reports": [
+    {
+      "id": "01810-citi-2026-12-01",
+      "stock_code": "01810",
+      "company_name": "小米集团",
+      "exchange": "HKEX",
+      "institution_id": "citi",
+      "institution_name": "花旗",
+      "institution_name_en": "Citi",
+      "research_date": "2026-12-01",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 33.2,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "小米汽车11月交付更新",
+      "report_url": null,
+      "summary": "11月电动车交付超过5万辆；前11个月累计约38.7万辆，约为花旗全年45万辆预测的86%。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://beta.zhitongcaijing.com/content/detail/1531516.html",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "01810-gs-2026-11-25",
+      "stock_code": "01810",
+      "company_name": "小米集团",
+      "exchange": "HKEX",
+      "institution_id": "gs",
+      "institution_name": "高盛",
+      "institution_name_en": "Goldman Sachs",
+      "research_date": "2026-11-25",
+      "date_basis": "report_date",
+      "report_date": "2026-11-25",
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 35,
+      "target_currency": "HKD",
+      "report_title": "Earnings Review: The Turn is Taking Shape; 3Q26 inline with GSe; Buy",
+      "report_topic": "拐点正在形成：三季度业绩点评",
+      "report_url": null,
+      "summary": "手机毛利率回升、核心业务经营利润好于预期，但汽车及AI等新业务亏损较预期高；2026–2028年非IFRS每股盈利预测下调2%–3%。",
+      "source_type": "public_report_abstract",
+      "sources": [
+        {
+          "url": "https://www.yanxiangreport.com/report/V9LTVTDCMM2QIILN",
+          "type": "public_report_abstract"
+        },
+        {
+          "url": "https://inews.hket.com/article/4230770/hk-stocks-xiaomi-01810-q3-earnings-broker-ratings-target-prices",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "01810-ubs-2026-11-25",
+      "stock_code": "01810",
+      "company_name": "小米集团",
+      "exchange": "HKEX",
+      "institution_id": "ubs",
+      "institution_name": "瑞银",
+      "institution_name_en": "UBS",
+      "research_date": "2026-11-25",
+      "date_basis": "broker_disclosure_date",
+      "report_date": null,
+      "rating": "neutral",
+      "rating_label": "中性",
+      "target_price": 29,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "三季度手机毛利率好于预期",
+      "report_url": null,
+      "summary": "手机出货同比大幅减少，均价创新高，毛利率9.2%高于该行的8.5%预期；官方披露记录确认目标价由30港元降至29港元。",
+      "source_type": "broker_rating_disclosure",
+      "sources": [
+        {
+          "url": "https://research.ibb.ubs.com/openaccess/compliance/1945957_1_new.html",
+          "type": "broker_rating_disclosure"
+        },
+        {
+          "url": "https://secure.aastocks.com/sc/mobile/News.aspx?NewsID=NOW.1556472&NewsSource=HK6&NewsType=",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "01810-jpm-2026-11-25",
+      "stock_code": "01810",
+      "company_name": "小米集团",
+      "exchange": "HKEX",
+      "institution_id": "jpm",
+      "institution_name": "摩根大通",
+      "institution_name_en": "J.P. Morgan",
+      "research_date": "2026-11-25",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "neutral",
+      "rating_label": "中性",
+      "target_price": 32,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "小米三季度业绩点评",
+      "report_url": null,
+      "summary": "手机均价和毛利率改善带动业绩略胜预期；原材料涨价与核心需求偏弱限制四季度利润率，汽车交付则有望增长。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://inews.hket.com/article/4230770/hk-stocks-xiaomi-01810-q3-earnings-broker-ratings-target-prices",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "01810-ms-2026-11-25",
+      "stock_code": "01810",
+      "company_name": "小米集团",
+      "exchange": "HKEX",
+      "institution_id": "ms",
+      "institution_name": "摩根士丹利",
+      "institution_name_en": "Morgan Stanley",
+      "research_date": "2026-11-25",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "overweight",
+      "rating_label": "增持",
+      "target_price": 35,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "汽车出货增加有望支持四季度盈利",
+      "report_url": null,
+      "summary": "认为汽车交付增加可支撑四季度盈利，重申增持及35港元目标价。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://inews.hket.com/article/4230770/hk-stocks-xiaomi-01810-q3-earnings-broker-ratings-target-prices",
+          "type": "media_coverage"
+        },
+        {
+          "url": "https://secure.aastocks.com/sc/mobile/default.aspx/script/images/images/images/eng/chn/eng/script/script/News.aspx?NewsID=NOW.1555911&NewsSource=HK6&NewsType=",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "01810-bofa-2026-11-25",
+      "stock_code": "01810",
+      "company_name": "小米集团",
+      "exchange": "HKEX",
+      "institution_id": "bofa",
+      "institution_name": "美银证券",
+      "institution_name_en": "BofA Securities",
+      "research_date": "2026-11-25",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 34,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "小米三季度业绩与盈利预测更新",
+      "report_url": null,
+      "summary": "因实际业绩及较低研发开支假设，将2026年经调整盈利预测上调2%；预计手机均价继续上升，海外汽车扩张按计划推进。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://cn.investing.com/news/stock-market-news/article-3685360",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "01810-uob-2026-11-25",
+      "stock_code": "01810",
+      "company_name": "小米集团",
+      "exchange": "HKEX",
+      "institution_id": "uob",
+      "institution_name": "大华继显",
+      "institution_name_en": "UOB Kay Hian",
+      "research_date": "2026-11-25",
+      "date_basis": "report_date",
+      "report_date": "2026-11-25",
+      "rating": "hold",
+      "rating_label": "持有",
+      "target_price": 26.5,
+      "target_currency": "HKD",
+      "report_title": "3Q26: EV Ramp And IoT Recovery Provide Support, But Memory Headwinds Persist",
+      "report_topic": "三季度：汽车放量与物联网复苏提供支撑",
+      "report_url": "https://uobkh.com.sg/en/research/company-hk-xiaomi-corp-25112026",
+      "summary": "电动车交付和物联网业务复苏缓冲手机疲软，但存储成本上涨仍是风险；目标价从25.9港元调高至26.5港元。",
+      "source_type": "official_research_page",
+      "sources": [
+        {
+          "url": "https://uobkh.com.sg/en/research/company-hk-xiaomi-corp-25112026",
+          "type": "official_research_page"
+        }
+      ]
+    },
+    {
+      "id": "00700-bofa-2026-11-23",
+      "stock_code": "00700",
+      "company_name": "腾讯控股",
+      "exchange": "HKEX",
+      "institution_id": "bofa",
+      "institution_name": "美银证券",
+      "institution_name_en": "BofA Securities",
+      "research_date": "2026-11-23",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 700,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "AI算力开支与自由现金流展望",
+      "report_url": null,
+      "summary": "认为算力现金支出压力可能已在二至三季度见顶，四季度自由现金流有望改善；目标价由780港元降至700港元。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://cn.investing.com/news/stock-market-news/article-3681080",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "00700-ms-2026-11-20",
+      "stock_code": "00700",
+      "company_name": "腾讯控股",
+      "exchange": "HKEX",
+      "institution_id": "ms",
+      "institution_name": "摩根士丹利",
+      "institution_name_en": "Morgan Stanley",
+      "research_date": "2026-11-20",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "overweight",
+      "rating_label": "增持",
+      "target_price": 480,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "AI投入扩大、利润率承压",
+      "report_url": null,
+      "summary": "下调2026及2027年收入和经营利润预测，反映AI规模化投入挤压利润率；仍看好AI生产力产品长期潜力，目标价由550降至480港元。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://4g.stockstar.com/detail/RB2026112000031853",
+          "type": "media_coverage"
+        },
+        {
+          "url": "https://cn.investing.com/news/stock-market-news/article-3681074",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "00700-jpm-2026-11-20",
+      "stock_code": "00700",
+      "company_name": "腾讯控股",
+      "exchange": "HKEX",
+      "institution_id": "jpm",
+      "institution_name": "摩根大通",
+      "institution_name_en": "J.P. Morgan",
+      "research_date": "2026-11-20",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "overweight",
+      "rating_label": "增持",
+      "target_price": 560,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "AI成本上升下调腾讯盈利预测",
+      "report_url": null,
+      "summary": "因AI成本上升将2027年非IFRS每股盈利预测下调10%，并将目标价由625港元降至560港元，维持增持。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://beta.zhitongcaijing.com/content/detail/1526199.html",
+          "type": "media_coverage"
+        },
+        {
+          "url": "https://hk.stockstar.com/IG2026112000029169.shtml",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "00700-gs-2026-11-19",
+      "stock_code": "00700",
+      "company_name": "腾讯控股",
+      "exchange": "HKEX",
+      "institution_id": "gs",
+      "institution_name": "高盛",
+      "institution_name_en": "Goldman Sachs",
+      "research_date": "2026-11-19",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 610,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "腾讯三季度收入和经营利润低于预期",
+      "report_url": null,
+      "summary": "国际游戏表现走弱、AI支出较高，广告业务同比增长19%；将2027年和2028年经调整净利润预测各降11%。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://cn.investing.com/news/stock-market-news/article-3676112",
+          "type": "media_coverage"
+        },
+        {
+          "url": "https://seg.etnet.com.hk/www/eng/stocks/realtime/quote_profit.php?code=700",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "00700-ubs-2026-11-19",
+      "stock_code": "00700",
+      "company_name": "腾讯控股",
+      "exchange": "HKEX",
+      "institution_id": "ubs",
+      "institution_name": "瑞银",
+      "institution_name_en": "UBS",
+      "research_date": "2026-11-19",
+      "date_basis": "broker_disclosure_date",
+      "report_date": null,
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 660,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "瑞银评级与目标价更新",
+      "report_url": null,
+      "summary": "官方披露表同日列示目标价由此前740港元降至660港元，评级仍为买入；媒体同日早间转述的是740港元，未将该篇理由并入660港元的记录。",
+      "source_type": "broker_rating_disclosure",
+      "sources": [
+        {
+          "url": "https://research.ibb.ubs.com/openaccess/compliance/325449_1_new.html",
+          "type": "broker_rating_disclosure"
+        },
+        {
+          "url": "https://cn.investing.com/news/stock-market-news/article-3676021",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "00700-uob-2026-11-19",
+      "stock_code": "00700",
+      "company_name": "腾讯控股",
+      "exchange": "HKEX",
+      "institution_id": "uob",
+      "institution_name": "大华继显",
+      "institution_name_en": "UOB Kay Hian",
+      "research_date": "2026-11-19",
+      "date_basis": "report_date",
+      "report_date": "2026-11-19",
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 500,
+      "target_currency": "HKD",
+      "report_title": "3Q26: Higher AI Costs Result In Operating Profit Miss and Weigh on FCF",
+      "report_topic": "三季度：AI成本拖累经营利润与自由现金流",
+      "report_url": "https://uobkh.com.sg/en/research/company-hk-tencent-holdings-19112026",
+      "summary": "第三季度经营利润低于预期，AI投入挤压自由现金流；将目标价由537港元下调至500港元。",
+      "source_type": "official_research_page",
+      "sources": [
+        {
+          "url": "https://uobkh.com.sg/en/research/company-hk-tencent-holdings-19112026",
+          "type": "official_research_page"
+        }
+      ]
+    },
+    {
+      "id": "00700-citi-2026-11-18",
+      "stock_code": "00700",
+      "company_name": "腾讯控股",
+      "exchange": "HKEX",
+      "institution_id": "citi",
+      "institution_name": "花旗",
+      "institution_name_en": "Citi",
+      "research_date": "2026-11-18",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 755,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "腾讯三季度业绩点评",
+      "report_url": null,
+      "summary": "国内游戏、广告和云业务表现较强，国际游戏与社交网络拖累收入；资本开支增加对短期利润率有压力。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://finance.sina.com.cn/stock/bxjj/2026-11-18/doc-inizehkz6869857.shtml",
+          "type": "media_coverage"
+        },
+        {
+          "url": "https://cn.investing.com/news/stock-market-news/article-3676105",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "09988-dbs-2026-11-20",
+      "stock_code": "09988",
+      "company_name": "阿里巴巴",
+      "exchange": "HKEX",
+      "institution_id": "dbs",
+      "institution_name": "星展银行",
+      "institution_name_en": "DBS Group Research",
+      "research_date": "2026-11-20",
+      "date_basis": "report_date",
+      "report_date": "2026-11-20",
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 151,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "9月季度业绩：云业务利润率及AI投入",
+      "report_url": "https://www.dbs.com/insightsdirect/api/s3/dbs-buffer/article_attachment/20261120/15-46-08_Alibaba_20-Nov-2026_HK_CU.pdf#page=1",
+      "summary": "看好阿里的AI领先地位和云利润率改善，但将分部估值目标降至151港元；长周期云指引大致不变，算力规划仍有政策风险。",
+      "source_type": "official_report_pdf",
+      "sources": [
+        {
+          "url": "https://www.dbs.com/insightsdirect/api/s3/dbs-buffer/article_attachment/20261120/15-46-08_Alibaba_20-Nov-2026_HK_CU.pdf#page=1",
+          "type": "official_report_pdf"
+        },
+        {
+          "url": "https://www.dbs.com.sg/treasures/aics/templatedata/article/recentdevelopment/data/en/DBSV/112026/9988_HK_11202026.xml",
+          "type": "official_research_page"
+        }
+      ]
+    },
+    {
+      "id": "09988-citi-2026-11-20",
+      "stock_code": "09988",
+      "company_name": "阿里巴巴",
+      "exchange": "HKEX",
+      "institution_id": "citi",
+      "institution_name": "花旗",
+      "institution_name_en": "Citi",
+      "research_date": "2026-11-20",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 159,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "业绩后调整估值：云指引与长期AI战略",
+      "report_url": null,
+      "summary": "下调港股目标价由192港元至159港元；短期云指引调整不改变该行对长期AI战略的判断。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://etnet.com.hk/www/eng/stocks/realtime/quote_news_detail.php?code=9988&newsid=20261114261&page=1&section=research",
+          "type": "media_coverage"
+        },
+        {
+          "url": "https://www.tipranks.com/stocks/hk%3A9988/forecast",
+          "type": "rating_aggregator"
+        }
+      ]
+    },
+    {
+      "id": "09988-jpm-2026-11-20",
+      "stock_code": "09988",
+      "company_name": "阿里巴巴",
+      "exchange": "HKEX",
+      "institution_id": "jpm",
+      "institution_name": "摩根大通",
+      "institution_name_en": "J.P. Morgan",
+      "research_date": "2026-11-20",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "overweight",
+      "rating_label": "增持",
+      "target_price": 195,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "云业务表现抵消AI亏损",
+      "report_url": null,
+      "summary": "云业务盈利表现缓冲AI业务亏损，维持港股目标价195港元及增持评级。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://news.etnet.com.hk/www/eng/stocks/realtime/quote_news_list.php?code=9988&section=research",
+          "type": "media_coverage"
+        },
+        {
+          "url": "https://m.etnet.com.hk/www/sc/stocks/realtime/quote_profit.php?code=9988",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "09988-ubs-2026-11-20",
+      "stock_code": "09988",
+      "company_name": "阿里巴巴",
+      "exchange": "HKEX",
+      "institution_id": "ubs",
+      "institution_name": "瑞银",
+      "institution_name_en": "UBS",
+      "research_date": "2026-11-20",
+      "date_basis": "broker_disclosure_date",
+      "report_date": null,
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 180,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "阿里巴巴港股评级与目标价更新",
+      "report_url": null,
+      "summary": "采用瑞银港股官方披露的180港元目标价；同日的公开研报转述关注云增长、资本支出及即时零售亏损收窄，并列的是美股美元目标。",
+      "source_type": "broker_rating_disclosure",
+      "sources": [
+        {
+          "url": "https://research.ibb.ubs.com/openaccess/compliance/3444564_1_new.html",
+          "type": "broker_rating_disclosure"
+        },
+        {
+          "url": "https://www.aastocks.com/sc/%28Z%28%40%40n7cjDGdCXMF%3Dxfs.bxss.me%7B%7B%7Bthis%7D%7D%7Dxca%29%29/mobile/News.aspx?NewsID=NOW.1555756&NewsSource=HK6&NewsType=",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "09988-uob-2026-11-20",
+      "stock_code": "09988",
+      "company_name": "阿里巴巴",
+      "exchange": "HKEX",
+      "institution_id": "uob",
+      "institution_name": "大华继显",
+      "institution_name_en": "UOB Kay Hian",
+      "research_date": "2026-11-20",
+      "date_basis": "report_date",
+      "report_date": "2026-11-20",
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 134,
+      "target_currency": "HKD",
+      "report_title": "2Q27: Cloud Revenue Beat; Margin Expansion; FCF Outflow Narrows",
+      "report_topic": "第二财季：云收入超预期，自由现金流出收窄",
+      "report_url": "https://uobkh.com.sg/en/research/company-hk-alibaba-group-20112026",
+      "summary": "云利润率改善、即时零售减亏带动经调整EBITA超预期，但非GAAP净利润未达预期，目标价从189港元调低至134港元。",
+      "source_type": "official_research_page",
+      "sources": [
+        {
+          "url": "https://uobkh.com.sg/en/research/company-hk-alibaba-group-20112026",
+          "type": "official_research_page"
+        }
+      ]
+    },
+    {
+      "id": "09988-gs-2026-11-09",
+      "stock_code": "09988",
+      "company_name": "阿里巴巴",
+      "exchange": "HKEX",
+      "institution_id": "gs",
+      "institution_name": "高盛",
+      "institution_name_en": "Goldman Sachs",
+      "research_date": "2026-11-09",
+      "date_basis": "report_date",
+      "report_date": "2026-11-09",
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 172,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "AI云投资回报、融资缺口与估值驱动",
+      "report_url": null,
+      "summary": "拆解AI云资本开支、资金来源及算力服务回报，预计融资缺口于2027年底起收窄，模型服务占比和自研芯片是关键。",
+      "source_type": "public_report_abstract",
+      "sources": [
+        {
+          "url": "https://www.yanxiangreport.com/report/3YLSHXM8LPF92KBG",
+          "type": "public_report_abstract"
+        },
+        {
+          "url": "https://m.etnet.com.hk/www/eng/stocks/realtime/quote_profit.php?code=9988",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "03690-ubs-2026-12-03",
+      "stock_code": "03690",
+      "company_name": "美团",
+      "exchange": "HKEX",
+      "institution_id": "ubs",
+      "institution_name": "瑞银",
+      "institution_name_en": "UBS",
+      "research_date": "2026-12-03",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 126,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "管理层路演：本地商业利润率修复",
+      "report_url": null,
+      "summary": "看好即时配送与到店业务在高价值订单中的竞争力；竞争趋稳可带动核心利润率修复，Keeta和小象超市运营效率有望改善。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://cn.investing.com/news/stock-market-news/article-3697516",
+          "type": "media_coverage"
+        },
+        {
+          "url": "https://www.aastocks.com/sc/%28Z%28%27ontesting%3D%27zzzzz%609139119320%60%27%29%29/mobile/News.aspx?NewsID=NOW.1557794&NewsSource=HK6&NewsType=",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "03690-hsbc-2026-12-01",
+      "stock_code": "03690",
+      "company_name": "美团",
+      "exchange": "HKEX",
+      "institution_id": "hsbc",
+      "institution_name": "汇丰环球研究",
+      "institution_name_en": "HSBC Global Research",
+      "research_date": "2026-12-01",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 100,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "外卖单位经济效益复苏",
+      "report_url": null,
+      "summary": "补贴优化和客单价上升改善外卖单均收益，调高经营利润预测，但目标价由110港元降至100港元。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://www.aastocks.com/sc/%28Z%28%40%4078XMF%3D%7B%7B%7Bthis%7D%7D%7Dxca%29%29/mobile/News.aspx?NewsID=NOW.1557370&NewsSource=HK6&NewsType=",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "03690-citi-2026-11-30",
+      "stock_code": "03690",
+      "company_name": "美团",
+      "exchange": "HKEX",
+      "institution_id": "citi",
+      "institution_name": "花旗",
+      "institution_name_en": "Citi",
+      "research_date": "2026-11-30",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "buy",
+      "rating_label": "买入／高风险",
+      "target_price": 121,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "三季度业绩后的外卖利润率展望",
+      "report_url": null,
+      "summary": "更健康的订单结构和较有纪律的竞争，有望改善四季度外卖单均收益；预计短中期到店与酒旅经营利润率约25%。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://cn.investing.com/news/stock-market-news/article-3690683",
+          "type": "media_coverage"
+        },
+        {
+          "url": "https://finance.sina.com.cn/stock/hkstock/hkgg/2026-12-01/doc-inkaqzyh3088831.shtml",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "03690-jpm-2026-11-30",
+      "stock_code": "03690",
+      "company_name": "美团",
+      "exchange": "HKEX",
+      "institution_id": "jpm",
+      "institution_name": "摩根大通",
+      "institution_name_en": "J.P. Morgan",
+      "research_date": "2026-11-30",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "overweight",
+      "rating_label": "增持",
+      "target_price": 80,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "外卖补贴回落，但明年盈利修复存变数",
+      "report_url": null,
+      "summary": "上调四季度外卖单均收益估计，但竞争对手行为、社保覆盖和AI投入影响中期盈利，将2027年经调整EPS预测下调36%。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://www.etnet.com.hk/www/tc/stocks/realtime/quote_news_detail.php?code=3690&newsid=20261130486&page=1&section=research",
+          "type": "media_coverage"
+        },
+        {
+          "url": "https://finance.sina.com.cn/stock/hkstock/hkyx/2026-11-30/doc-inkapira3446821.shtml",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "03690-gs-2026-11-30",
+      "stock_code": "03690",
+      "company_name": "美团",
+      "exchange": "HKEX",
+      "institution_id": "gs",
+      "institution_name": "高盛",
+      "institution_name_en": "Goldman Sachs",
+      "research_date": "2026-11-30",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 116,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "三季度业绩及四季度展望",
+      "report_url": null,
+      "summary": "核心本地商业盈利和四季度布局超预期，但新业务亏损或受季节性和政策变动扩大；下调目标价由123港元至116港元。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://hk.finance.yahoo.com/news/%E9%AB%98%E7%9B%9B%E4%B8%8B%E8%AA%BF%E7%BE%8E%E5%9C%98-03690-%E7%9B%AE%E6%A8%99%E5%83%B9%E8%87%B3116%E5%85%83-%E7%B6%AD%E6%8C%81-%E8%B2%B7%E5%85%A5-020724940.html",
+          "type": "media_coverage"
+        },
+        {
+          "url": "https://www.aastocks.com/tc/%28Z%28Ev7VLeqO%3D%27zzzzz%604719940456%60%27%29%29/mobile/News.aspx?NewsID=NOW.1557222&NewsSource=HK6&NewsType=",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "03690-daiwa-2026-11-30",
+      "stock_code": "03690",
+      "company_name": "美团",
+      "exchange": "HKEX",
+      "institution_id": "daiwa",
+      "institution_name": "大和证券",
+      "institution_name_en": "Daiwa Securities",
+      "research_date": "2026-11-30",
+      "date_basis": "public_coverage_date",
+      "report_date": null,
+      "rating": "buy",
+      "rating_label": "买入",
+      "target_price": 120,
+      "target_currency": "HKD",
+      "report_title": null,
+      "report_topic": "外卖单位经济效益改善",
+      "report_url": null,
+      "summary": "三季度收入与经调整经营利润率好于预期，外卖单均盈利较强，上调2027–2028年EPS预测4%–9%。",
+      "source_type": "media_coverage",
+      "sources": [
+        {
+          "url": "https://www.guandian.hk/article/20261130/10082252.html",
+          "type": "media_coverage"
+        },
+        {
+          "url": "https://www.hkcd.com.hk/hkcdweb/content/2026/11/30/content_8788087.html",
+          "type": "media_coverage"
+        }
+      ]
+    },
+    {
+      "id": "03690-uob-2026-11-30",
+      "stock_code": "03690",
+      "company_name": "美团",
+      "exchange": "HKEX",
+      "institution_id": "uob",
+      "institution_name": "大华继显",
+      "institution_name_en": "UOB Kay Hian",
+      "research_date": "2026-11-30",
+      "date_basis": "report_date",
+      "report_date": "2026-11-30",
+      "rating": "hold",
+      "rating_label": "持有",
+      "target_price": 72,
+      "target_currency": "HKD",
+      "report_title": "3Q26: Earnings Miss; Food Delivery Profitability Set To Improve qoq",
+      "report_topic": "三季度盈利低于预期，外卖盈利料环比改善",
+      "report_url": "https://uobkh.com.sg/en/research/company-hk-meituan-30112026",
+      "summary": "集团盈利低于预期，但四季度外卖单位盈利料环比回升；目标价从76港元降至72港元，维持持有。",
+      "source_type": "official_research_page",
+      "sources": [
+        {
+          "url": "https://uobkh.com.sg/en/research/company-hk-meituan-30112026",
+          "type": "official_research_page"
+        }
+      ]
+    },
+    {
+      "id": "03690-ms-2026-11-27",
+      "stock_code": "03690",
+      "company_name": "美团",
+      "exchange": "HKEX",
+      "institution_id": "ms",
+      "institution_name": "摩根士丹利",
+      "institution_name_en": "Morgan Stanley",
+      "research_date": "2026-11-27",
+      "date_basis": "report_date",
+      "report_date": "2026-11-27",
+      "rating": "equal_weight",
+      "rating_label": "中性",
+      "target_price": 90,
+      "target_currency": "HKD",
+      "report_title": "3Q26 Rev in line and OP Beat",
+      "report_topic": "三季度收入符合预期，经营利润超预期",
+      "report_url": null,
+      "summary": "营销效率和经营杠杆改善，核心本地商业经营利润好于预期；小象超市和Keeta贡献减亏，维持中性观点。",
+      "source_type": "public_report_abstract",
+      "sources": [
+        {
+          "url": "https://www.yanxiangreport.com/report/0YO9SHZWTQ4J13IK",
+          "type": "public_report_abstract"
+        }
+      ]
+    }
+  ]
+}

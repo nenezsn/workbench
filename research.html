@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>研报 · 工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Cpath d='M7 22l6-8 5 4 7-9' fill='none' stroke='%23ffffff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/research.js"></script>
+</head>
+<body>
+  <nav class="sidebar" aria-label="工作台菜单">
+    <ul class="sidebar-list">
+      <li><a class="menu-link" href="/">5·19 vs 9·24</a></li>
+      <li><a class="menu-link" href="/research" aria-current="page">研报</a></li>
+    </ul>
+  </nav>
+
+  <main class="workspace">
+    <header class="page-header">
+      <div>
+        <h1>研报</h1>
+        <p id="research-coverage">港股机构研报</p>
+      </div>
+    </header>
+
+    <p id="research-status" class="research-status" role="status">正在加载研报…</p>
+    <section id="research-results" hidden>
+      <div class="research-tabs" role="tablist" aria-label="选择公司">
+        <button id="company-01810" type="button" role="tab" aria-controls="research-panel" aria-selected="true" data-code="01810">小米</button>
+        <button id="company-09988" type="button" role="tab" aria-controls="research-panel" aria-selected="false" tabindex="-1" data-code="09988">阿里巴巴</button>
+        <button id="company-00700" type="button" role="tab" aria-controls="research-panel" aria-selected="false" tabindex="-1" data-code="00700">腾讯</button>
+        <button id="company-03690" type="button" role="tab" aria-controls="research-panel" aria-selected="false" tabindex="-1" data-code="03690">美团</button>
+      </div>
+
+      <p class="research-scroll-note">左右滑动查看完整表格</p>
+      <div id="research-panel" class="research-panel" role="tabpanel" aria-labelledby="company-01810" tabindex="0">
+        <table class="research-table">
+          <thead>
+            <tr>
+              <th scope="col">日期</th>
+              <th scope="col">机构</th>
+              <th scope="col">评级</th>
+              <th scope="col" class="research-target">目标价<span>（港元）</span></th>
+              <th scope="col">研报主题与摘要</th>
+              <th scope="col">来源</th>
+            </tr>
+          </thead>
+          <tbody id="research-rows"></tbody>
+        </table>
+        <p id="research-empty" class="research-status" hidden>暂无研报记录。</p>
+      </div>
+    </section>
+
+    <template id="research-row">
+      <tr>
+        <td><time></time><small class="research-date-basis"></small></td>
+        <td class="research-institution"></td>
+        <td class="research-rating"></td>
+        <td class="research-target"></td>
+        <td><strong class="research-topic"></strong><small class="research-title" hidden></small><p class="research-summary"></p></td>
+        <td class="research-sources"></td>
+      </tr>
+    </template>
+  </main>
+</body>
+</html>

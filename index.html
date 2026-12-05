@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5·19 vs 9·24 · 工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Cpath d='M7 22l6-8 5 4 7-9' fill='none' stroke='%23ffffff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/chart.js"></script>
+</head>
+<body>
+  <nav class="sidebar" aria-label="工作台菜单">
+    <ul class="sidebar-list">
+      <li><a class="menu-link" href="/" aria-current="page">5·19 vs 9·24</a></li>
+      <li><a class="menu-link" href="/research">研报</a></li>
+    </ul>
+  </nav>
+
+  <main class="workspace">
+    <header class="page-header">
+      <div>
+        <h1>5·19 <span>vs</span> 9·24</h1>
+        <p>深证综指与万得全 A 行情对照</p>
+      </div>
+      <div class="refresh-controls">
+        <button id="refresh" type="button" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10a8 8 0 0 0-14.2-3L4 9m0-5v5h5m-5 5a8 8 0 0 0 14.2 3l1.8-2m0 5v-5h-5"/>
+          </svg>
+          <span>刷新图表</span>
+        </button>
+        <p class="refresh-status" id="refresh-status" role="status"></p>
+      </div>
+    </header>
+
+    <section class="chart-card" aria-labelledby="chart-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="chart-heading">累计对数收益率</h2>
+          <ul class="legend" aria-label="图例">
+            <li class="shenzhen"><span class="legend-line" aria-hidden="true"></span><span>深证综指 <small>左轴 / 下轴</small></span></li>
+            <li class="wind"><span class="legend-line" aria-hidden="true"></span><span>万得全 A <small>右轴 / 上轴</small></span></li>
+          </ul>
+        </div>
+        <div class="latest">
+          <div class="latest-value"><span>万得全 A</span><strong id="latest-price">—</strong><span>点</span></div>
+          <p id="latest-quote"></p>
+        </div>
+      </div>
+
+      <figure class="chart-figure">
+        <div class="chart-zoom" role="group" aria-label="图表缩放">
+          <button id="zoom-out" type="button" aria-label="缩小" title="缩小" aria-controls="chart" disabled>−</button>
+          <button id="zoom-in" type="button" aria-label="放大" title="放大" aria-controls="chart" disabled>+</button>
+          <button id="zoom-reset" type="button" aria-controls="chart" disabled>全图</button>
+        </div>
+        <div class="chart-frame" id="chart-frame">
+          <svg id="chart" role="img" tabindex="0" aria-labelledby="chart-title chart-desc"></svg>
+          <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+          <output class="chart-readout" id="chart-readout"></output>
+        </div>
+        <figcaption class="chart-caption">
+          <span>横轴为距起点的交易日，T 为起点。左轴 40% 对应右轴 30%。</span>
+          <span>悬停或轻点查看点位，放大后左右拖动</span>
+        </figcaption>
+      </figure>
+
+      <div class="chart-notes">
+        <p id="chart-method"></p>
+        <p>数据来源 <a href="https://www.cnindex.com.cn/">国证指数</a>、<a href="https://www.windindices.com/indices/zh/WindIndex">万得指数</a>。空心圆标记万得全 A 最新点位。</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

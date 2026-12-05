@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>估值 · 工作台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111111'/%3E%3Cpath d='M7 22l6-8 5 4 7-9' fill='none' stroke='%23ffffff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/valuation.js"></script>
+</head>
+<body>
+  <nav class="sidebar" aria-label="工作台菜单">
+    <ul class="sidebar-list">
+      <li><a class="menu-link" href="/">5·19 vs 9·24</a></li>
+      <li><a class="menu-link" href="/research">研报</a></li>
+      <li><a class="menu-link" href="/valuation" aria-current="page">估值</a></li>
+    </ul>
+  </nav>
+
+  <main class="workspace">
+    <header class="page-header">
+      <div>
+        <h1>估值</h1>
+        <p>A股与港股的市盈率、市净率与历史分位</p>
+      </div>
+      <div class="refresh-controls">
+        <button id="refresh" type="button" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10a8 8 0 0 0-14.2-3L4 9m0-5v5h5m-5 5a8 8 0 0 0 14.2 3l1.8-2m0 5v-5h-5"/>
+          </svg>
+          <span>刷新数据</span>
+        </button>
+        <p class="refresh-status" id="refresh-status" role="status"></p>
+      </div>
+    </header>
+
+    <p id="valuation-status" class="research-status" role="status">正在加载估值数据…</p>
+
+    <section id="valuation-content" hidden aria-label="指数估值">
+      <div class="valuation-tabs" role="tablist" aria-label="选择指数">
+        <button id="index-0" type="button" role="tab" aria-controls="valuation-panel" aria-selected="true" data-slot="0">沪深300</button>
+        <button id="index-1" type="button" role="tab" aria-controls="valuation-panel" aria-selected="false" tabindex="-1" data-slot="1">中证500</button>
+        <button id="index-2" type="button" role="tab" aria-controls="valuation-panel" aria-selected="false" tabindex="-1" data-slot="2">创业板指</button>
+        <button id="index-3" type="button" role="tab" aria-controls="valuation-panel" aria-selected="false" tabindex="-1" data-slot="3">科创50</button>
+        <button id="index-4" type="button" role="tab" aria-controls="valuation-panel" aria-selected="false" tabindex="-1" data-slot="4">恒生指数</button>
+        <button id="index-5" type="button" role="tab" aria-controls="valuation-panel" aria-selected="false" tabindex="-1" data-slot="5">恒生科技</button>
+      </div>
+
+      <div id="valuation-panel" class="valuation-panel" role="tabpanel" aria-labelledby="index-0" tabindex="0">
+        <div class="valuation-summary">
+          <div class="valuation-stat">
+            <span>点位<small id="stat-note"></small></span>
+            <strong id="stat-price">—</strong>
+            <small id="stat-change"></small>
+          </div>
+          <div class="valuation-stat">
+            <span>市盈率 PE</span>
+            <strong id="stat-pe">—</strong>
+            <small id="stat-pe-zone"></small>
+          </div>
+          <div class="valuation-stat">
+            <span>市净率 PB</span>
+            <strong id="stat-pb">—</strong>
+            <small id="stat-pb-pct"></small>
+          </div>
+          <div class="valuation-stat valuation-stat-gauge">
+            <span id="gauge-label">PE 历史分位<small id="stat-window"></small></span>
+            <div class="valuation-gauge" id="valuation-meter" role="meter" aria-labelledby="gauge-label" aria-valuemin="0" aria-valuemax="100" aria-valuetext="暂无数据">
+              <svg viewBox="0 0 240 116" aria-hidden="true">
+                <path class="gauge-band" data-band="xl" d="M40 106 A80 80 0 0 1 43.54 82.48 L66.48 89.53 A56 56 0 0 0 64 106 Z"/>
+                <path class="gauge-band" data-band="low" d="M44.31 80.09 A80 80 0 0 1 71.97 42.03 L86.38 61.22 A56 56 0 0 0 67.02 87.86 Z"/>
+                <path class="gauge-band" data-band="mid" d="M74 40.55 A80 80 0 0 1 166 40.55 L152.2 60.18 A56 56 0 0 0 87.8 60.18 Z"/>
+                <path class="gauge-band" data-band="high" d="M168.03 42.03 A80 80 0 0 1 195.69 80.09 L172.98 87.86 A56 56 0 0 0 153.62 61.22 Z"/>
+                <path class="gauge-band" data-band="xh" d="M196.46 82.48 A80 80 0 0 1 200 106 L176 106 A56 56 0 0 0 173.52 89.53 Z"/>
+                <text class="gauge-tick" x="31" y="107" text-anchor="end">0%</text>
+                <text class="gauge-tick" x="32.5" y="80.57" text-anchor="end">10</text>
+                <text class="gauge-tick" x="65.92" y="34.57" text-anchor="end">30</text>
+                <text class="gauge-tick" x="174.08" y="34.57" text-anchor="start">70</text>
+                <text class="gauge-tick" x="207.5" y="80.57" text-anchor="start">90</text>
+                <text class="gauge-tick" x="209" y="107" text-anchor="start">100%</text>
+                <g class="gauge-pointer" id="meter-pointer" visibility="hidden">
+                  <line class="gauge-pointer-halo" x1="120" y1="53" x2="120" y2="23"/>
+                  <line class="gauge-pointer-needle" x1="120" y1="53" x2="120" y2="23"/>
+                  <circle class="gauge-pointer-dot" cx="120" cy="26" r="3.5"/>
+                </g>
+                <text class="gauge-value" id="stat-pct" x="120" y="102" text-anchor="middle">—</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <figure class="chart-figure valuation-price">
+          <div class="card-header">
+            <div>
+              <h2>指数与估值走势</h2>
+              <ul class="legend" aria-label="图例">
+                <li class="valuation-price-line"><span class="legend-line" aria-hidden="true"></span><span>指数点位</span></li>
+                <li class="shenzhen" id="comparison-pe"><span class="legend-line" aria-hidden="true"></span><span>PE</span></li>
+                <li class="wind" id="comparison-pb"><span class="legend-line" aria-hidden="true"></span><span>PB</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="chart-frame">
+            <svg id="price-chart" role="img" aria-labelledby="price-chart-title" aria-describedby="price-chart-desc"></svg>
+            <div class="chart-tooltip" id="price-tooltip" hidden></div>
+          </div>
+          <figcaption class="chart-caption">
+            <span id="price-caption"></span>
+            <span>悬停或轻点查看原始数值</span>
+          </figcaption>
+        </figure>
+
+        <div class="valuation-charts">
+          <figure class="chart-figure">
+            <div class="card-header">
+              <div>
+                <h2>市盈率 PE</h2>
+                <ul class="legend" aria-label="图例">
+                  <li class="shenzhen"><span class="legend-line" aria-hidden="true"></span><span>PE</span></li>
+                  <li class="valuation-reference"><span class="legend-dash" aria-hidden="true"></span><span>历史分位线</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="chart-frame">
+              <svg id="pe-chart" role="img" aria-labelledby="pe-title pe-desc"></svg>
+              <div class="chart-tooltip" id="pe-tooltip" hidden></div>
+            </div>
+            <figcaption class="chart-caption"><span id="pe-caption"></span></figcaption>
+          </figure>
+
+          <figure class="chart-figure">
+            <div class="card-header">
+              <div>
+                <h2>市净率 PB</h2>
+                <ul class="legend" aria-label="图例">
+                  <li class="wind"><span class="legend-line" aria-hidden="true"></span><span>PB</span></li>
+                  <li class="valuation-reference"><span class="legend-dash" aria-hidden="true"></span><span>历史分位线</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="chart-frame">
+              <svg id="pb-chart" role="img" aria-labelledby="pb-title pb-desc"></svg>
+              <div class="chart-tooltip" id="pb-tooltip" hidden></div>
+            </div>
+            <figcaption class="chart-caption"><span id="pb-caption"></span></figcaption>
+          </figure>
+        </div>
+
+        <div class="chart-notes">
+          <p id="valuation-method"></p>
+          <p>数据来源 <a href="https://danjuanfunds.com/" target="_blank" rel="noopener">蛋卷基金</a>（估值快照与 PE/PB 周频历史）、腾讯财经（指数日线）。A 股指数点位已与中证指数官网核对。</p>
+          <p>港股指数以港元计价，估值口径与 A 股不完全可比，跨市场比较请只看各自的历史分位。</p>
+          <p>分位衡量的是相对自身历史的贵贱，不代表绝对合理价格，也不构成买入建议。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

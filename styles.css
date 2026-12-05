@@ -586,6 +586,288 @@
     color: var(--muted);
     font-size: 0.875rem;
   }
+
+  /* ---------- 估值 ---------- */
+  .valuation-tabs {
+    display: flex;
+    gap: clamp(16px, 2.5vw, 28px);
+    border-block-end: 1px solid var(--rule);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .valuation-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .valuation-tabs button {
+    position: relative;
+    padding: 11px 0 12px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 300ms ease;
+  }
+
+  .valuation-tabs button::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    border-block-end: 1px solid currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 500ms var(--ease-nav), border-color 300ms ease;
+  }
+
+  .valuation-tabs button:hover {
+    color: var(--ink);
+  }
+
+  .valuation-tabs button:hover::after {
+    transform: scaleX(1);
+  }
+
+  .valuation-tabs button[aria-selected="true"] {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .valuation-tabs button[aria-selected="true"]::after {
+    border-block-end: 2px solid var(--ink);
+    transform: scaleX(1);
+  }
+
+  .valuation-panel {
+    margin-block-start: 30px;
+  }
+
+  .valuation-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(250px, 1.3fr);
+    gap: 1px;
+    background: var(--rule);
+    border-block: 1px solid var(--rule);
+  }
+
+  .valuation-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 20px 22px 18px;
+    background: var(--bg);
+  }
+
+  .valuation-stat > span {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .valuation-stat > span small {
+    color: var(--axis);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .valuation-stat strong {
+    margin-block-start: auto;
+    font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .valuation-stat > small {
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .valuation-stat-gauge {
+    padding-block-end: 14px;
+  }
+
+  .valuation-gauge {
+    inline-size: 100%;
+    max-inline-size: 236px;
+    margin-block-start: auto;
+    margin-inline: auto;
+  }
+
+  .valuation-gauge svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  .gauge-band {
+    transition: fill var(--transition);
+  }
+
+  .gauge-band[data-band="xl"] {
+    fill: #1f6ef0;
+  }
+
+  .gauge-band[data-band="low"] {
+    fill: #68a0f8;
+  }
+
+  .gauge-band[data-band="mid"] {
+    fill: #dfe3e8;
+  }
+
+  .gauge-band[data-band="high"] {
+    fill: #f57673;
+  }
+
+  .gauge-band[data-band="xh"] {
+    fill: #e03a3a;
+  }
+
+  .gauge-band[data-band="xl"][data-active] {
+    fill: var(--shenzhen);
+  }
+
+  .gauge-band[data-band="low"][data-active] {
+    fill: #2e7cf6;
+  }
+
+  .gauge-band[data-band="mid"][data-active] {
+    fill: #c7cdd6;
+  }
+
+  .gauge-band[data-band="high"][data-active] {
+    fill: #eb4340;
+  }
+
+  .gauge-band[data-band="xh"][data-active] {
+    fill: var(--error);
+  }
+
+  .gauge-tick {
+    fill: var(--muted);
+    font-size: 10px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .gauge-pointer {
+    color: var(--ink);
+    transform-box: view-box;
+    transform-origin: 120px 106px;
+    transform: rotate(var(--gauge-angle, -90deg));
+    transition: transform var(--transition);
+  }
+
+  .gauge-pointer-halo {
+    stroke: var(--bg);
+    stroke-width: 5;
+    stroke-linecap: round;
+  }
+
+  .gauge-pointer-needle {
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .gauge-pointer-dot {
+    fill: currentColor;
+    stroke: var(--bg);
+    stroke-width: 1.5;
+  }
+
+  .gauge-value {
+    fill: var(--ink);
+    font-size: 23px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .valuation-charts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 34px clamp(20px, 3vw, 40px);
+    margin-block-start: 34px;
+  }
+
+  .valuation-charts .card-header,
+  .valuation-price .card-header {
+    padding-block-end: 12px;
+  }
+
+  .valuation-charts h2,
+  .valuation-price h2 {
+    font-size: 1rem;
+  }
+
+  .valuation-charts .legend,
+  .valuation-price .legend {
+    gap: 6px 16px;
+    margin-block-start: 8px;
+  }
+
+  .valuation-charts svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 238px;
+    touch-action: pan-y;
+  }
+
+  .valuation-price {
+    margin-block-start: 38px;
+  }
+
+  .valuation-price svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 300px;
+    touch-action: pan-y;
+  }
+
+  .valuation-reference {
+    color: var(--axis);
+  }
+
+  .legend-dash {
+    inline-size: 18px;
+    block-size: 0;
+    border-block-start: 1px dashed var(--axis);
+  }
+
+  .valuation-price-line {
+    color: var(--ink);
+  }
+}
+
+@media (max-width: 1080px) {
+  @layer components {
+    .valuation-summary {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .valuation-stat-gauge {
+      grid-column: 1 / -1;
+    }
+
+    .valuation-gauge {
+      max-inline-size: 260px;
+    }
+  }
 }
 
 @media (max-width: 900px) {
@@ -656,12 +938,18 @@
       border-block-end: 2px solid var(--ink);
       transform: scaleX(1);
     }
+
+    .valuation-charts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 30px;
+    }
   }
 }
 
 @media (max-width: 760px) {
   @layer layout {
     .page-header {
+      flex-wrap: wrap;
       align-items: flex-start;
       gap: 12px;
       padding-block-end: 18px;
@@ -742,6 +1030,44 @@
     .research-target span {
       display: block;
     }
+
+    .valuation-panel {
+      margin-block-start: 22px;
+    }
+
+    /* 六个指数在窄屏放不下一行，改为换行，避免只能横向滑动 */
+    .valuation-tabs {
+      flex-wrap: wrap;
+      gap: 2px 22px;
+    }
+
+    .valuation-stat {
+      padding: 16px 14px 14px;
+    }
+
+    .valuation-stat strong {
+      font-size: 1.375rem;
+    }
+
+    .valuation-charts svg {
+      block-size: 205px;
+    }
+
+    .valuation-price svg {
+      block-size: 235px;
+    }
+  }
+}
+
+@media (max-width: 520px) {
+  @layer components {
+    .valuation-summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .valuation-stat:first-child {
+      grid-column: 1 / -1;
+    }
   }
 }
 
@@ -758,6 +1084,10 @@
   .menu-link::before,
   .research-tabs button,
   .research-tabs button::after,
+  .valuation-tabs button,
+  .valuation-tabs button::after,
+  .gauge-band,
+  .gauge-pointer,
   #refresh,
   .chart-zoom button,
   .chart-frame,
@@ -777,5 +1107,19 @@
   .chart-frame,
   .chart-tooltip {
     border-color: CanvasText;
+  }
+
+  .gauge-band {
+    fill: Canvas;
+    stroke: CanvasText;
+    stroke-width: 1;
+  }
+
+  .gauge-band[data-active] {
+    fill: Highlight;
+  }
+
+  .gauge-pointer {
+    color: CanvasText;
   }
 }

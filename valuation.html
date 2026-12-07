@@ -14,6 +14,7 @@
       <li><a class="menu-link" href="/">5·19 vs 9·24</a></li>
       <li><a class="menu-link" href="/research">研报</a></li>
       <li><a class="menu-link" href="/valuation" aria-current="page">估值</a></li>
+      <li><a class="menu-link" href="/inflow">宽基流入</a></li>
     </ul>
   </nav>
 
@@ -63,29 +64,19 @@
             <strong id="stat-pb">—</strong>
             <small id="stat-pb-pct"></small>
           </div>
-          <div class="valuation-stat valuation-stat-gauge">
-            <span id="gauge-label">PE 历史分位<small id="stat-window"></small></span>
-            <div class="valuation-gauge" id="valuation-meter" role="meter" aria-labelledby="gauge-label" aria-valuemin="0" aria-valuemax="100" aria-valuetext="暂无数据">
-              <svg viewBox="0 0 240 116" aria-hidden="true">
-                <path class="gauge-band" data-band="xl" d="M40 106 A80 80 0 0 1 43.54 82.48 L66.48 89.53 A56 56 0 0 0 64 106 Z"/>
-                <path class="gauge-band" data-band="low" d="M44.31 80.09 A80 80 0 0 1 71.97 42.03 L86.38 61.22 A56 56 0 0 0 67.02 87.86 Z"/>
-                <path class="gauge-band" data-band="mid" d="M74 40.55 A80 80 0 0 1 166 40.55 L152.2 60.18 A56 56 0 0 0 87.8 60.18 Z"/>
-                <path class="gauge-band" data-band="high" d="M168.03 42.03 A80 80 0 0 1 195.69 80.09 L172.98 87.86 A56 56 0 0 0 153.62 61.22 Z"/>
-                <path class="gauge-band" data-band="xh" d="M196.46 82.48 A80 80 0 0 1 200 106 L176 106 A56 56 0 0 0 173.52 89.53 Z"/>
-                <text class="gauge-tick" x="31" y="107" text-anchor="end">0%</text>
-                <text class="gauge-tick" x="32.5" y="80.57" text-anchor="end">10</text>
-                <text class="gauge-tick" x="65.92" y="34.57" text-anchor="end">30</text>
-                <text class="gauge-tick" x="174.08" y="34.57" text-anchor="start">70</text>
-                <text class="gauge-tick" x="207.5" y="80.57" text-anchor="start">90</text>
-                <text class="gauge-tick" x="209" y="107" text-anchor="start">100%</text>
-                <g class="gauge-pointer" id="meter-pointer" visibility="hidden">
-                  <line class="gauge-pointer-halo" x1="120" y1="53" x2="120" y2="23"/>
-                  <line class="gauge-pointer-needle" x1="120" y1="53" x2="120" y2="23"/>
-                  <circle class="gauge-pointer-dot" cx="120" cy="26" r="3.5"/>
-                </g>
-                <text class="gauge-value" id="stat-pct" x="120" y="102" text-anchor="middle">—</text>
-              </svg>
-            </div>
+          <div class="valuation-stat valuation-stat-percentiles">
+            <span>PE 历史分位</span>
+            <dl class="valuation-percentiles">
+              <div>
+                <dt>近 5 年</dt>
+                <dd><strong id="stat-pe-pct-5">—</strong></dd>
+              </div>
+              <div>
+                <dt>近 10 年</dt>
+                <dd><strong id="stat-pe-pct-10">—</strong></dd>
+              </div>
+            </dl>
+            <small id="stat-pe-coverage" hidden></small>
           </div>
         </div>
 

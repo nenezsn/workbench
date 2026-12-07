@@ -13,9 +13,6 @@ const ZONE_TONE = {
   xl: "var(--shenzhen)", l: "var(--shenzhen)", lm: "var(--shenzhen)",
   mid: "var(--muted)", h: "var(--wind)", xh: "var(--wind)", na: "var(--muted)",
 };
-const ZONE_BAND = { xl: "xl", l: "low", lm: "low", mid: "mid", h: "high", xh: "xh" };
-const gaugeBands = Array.from(document.querySelectorAll(".gauge-band"));
-
 let payload;
 // 支持 /valuation#2 这类深链接直接打开某个指数
 const hashSlot = Number.parseInt(location.hash.slice(1), 10);
@@ -247,7 +244,7 @@ function attachHover(svg, plot) {
 }
 
 function renderSummary(index) {
-  const { note, price, changePct, pe, pb, pePercentile, pbPercentile, zone, historyYears, priceDate } = index;
+  const { note, price, changePct, pe, pb, pePercentile5, pePercentile, pbPercentile, zone, historyYears, priceDate } = index;
   document.getElementById("stat-note").textContent = note ? `· ${note}` : "";
   document.getElementById("stat-price").textContent = Number.isFinite(price) ? numberFormat.format(price) : "—";
   const change = document.getElementById("stat-change");
@@ -260,9 +257,11 @@ function renderSummary(index) {
   document.getElementById("stat-pe").textContent = Number.isFinite(pe) ? pe.toFixed(2) : "—";
   document.getElementById("stat-pb").textContent = Number.isFinite(pb) ? pb.toFixed(3) : "—";
 
-  const pct = document.getElementById("stat-pct");
-  pct.textContent = Number.isFinite(pePercentile) ? `${pePercentile.toFixed(1)}%` : "—";
-  pct.style.fill = zone.level === "mid" ? "var(--ink)" : ZONE_TONE[zone.level] ?? "var(--ink)";
+  document.getElementById("stat-pe-pct-5").textContent = Number.isFinite(pePercentile5) ? `${pePercentile5.toFixed(1)}%` : "—";
+  document.getElementById("stat-pe-pct-10").textContent = Number.isFinite(pePercentile) ? `${pePercentile.toFixed(1)}%` : "—";
+  const coverage = document.getElementById("stat-pe-coverage");
+  coverage.hidden = !Number.isFinite(pePercentile) || historyYears >= 10;
+  coverage.textContent = coverage.hidden ? "" : `历史覆盖 ${historyYears} 年`;
 
   const zoneLabel = document.getElementById("stat-pe-zone");
   zoneLabel.textContent = zone.tag === "—" ? "分位不可得" : `处于${zone.tag}区间`;
@@ -270,30 +269,6 @@ function renderSummary(index) {
 
   const pbPct = document.getElementById("stat-pb-pct");
   pbPct.textContent = Number.isFinite(pbPercentile) ? `分位 ${pbPercentile.toFixed(1)}%` : "分位不可得";
-
-  const windowLabel = Number.isFinite(historyYears) && historyYears < 9
-    ? `可得 ${historyYears} 年`
-    : "滚动 10 年";
-  document.getElementById("stat-window").textContent = `· ${windowLabel}`;
-
-  const activeBand = ZONE_BAND[zone.level];
-  for (const band of gaugeBands) {
-    band.toggleAttribute("data-active", band.dataset.band === activeBand);
-  }
-
-  const pointer = document.getElementById("meter-pointer");
-  const meter = document.getElementById("valuation-meter");
-  if (!Number.isFinite(pePercentile)) {
-    pointer.setAttribute("visibility", "hidden");
-    meter.removeAttribute("aria-valuenow");
-    meter.setAttribute("aria-valuetext", "分位不可得");
-    return;
-  }
-  const clamped = Math.max(0, Math.min(100, pePercentile));
-  pointer.style.setProperty("--gauge-angle", `${(clamped * 1.8 - 90).toFixed(2)}deg`);
-  pointer.setAttribute("visibility", "visible");
-  meter.setAttribute("aria-valuenow", clamped.toFixed(1));
-  meter.setAttribute("aria-valuetext", `${pePercentile.toFixed(1)}%，处于${zone.tag}区间，${windowLabel}`);
 }
 
 function renderCharts(index) {
@@ -384,7 +359,7 @@ function render(data) {
   content.hidden = false;
   status.hidden = true;
   document.getElementById("valuation-method").textContent =
-    `PE/PB 历史为蛋卷基金周频序列；分位为「严格小于当前值的样本数 ÷ 有效样本数」，窗口为最近 10 个日历年。`
+    `分位为窗口内「严格小于当前值的周度样本数 ÷ 有效样本数」。PE 窗口为最近 5 年、10 年，PB 窗口为最近 10 年，历史不足时按可得样本计算。`
     + ` 当前估值日期 ${payload.tradeDate ?? "未知"}，数据核对时间 ${payload.checkedAt.slice(0, 19).replace("T", " ")}。`;
   select(slot);
 }

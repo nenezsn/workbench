@@ -16,6 +16,8 @@
   --crosshair: #737373;
   --shenzhen: #0057e7;
   --wind: #e02424;
+  --inflow-up: #c92a2a;
+  --inflow-down: #0c7a54;
   --error: #c81e1e;
   --radius: 4px;
   --transition: 260ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -688,114 +690,23 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .valuation-stat > small {
+  .valuation-stat > small,
+  .valuation-percentiles dt {
     color: var(--muted);
     font-size: 0.75rem;
     line-height: 1.45;
     font-variant-numeric: tabular-nums;
   }
 
-  .valuation-stat-gauge {
-    padding-block-end: 14px;
+  .valuation-percentiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: auto 0 0;
   }
 
-  .valuation-gauge {
-    inline-size: 100%;
-    max-inline-size: 236px;
-    margin-block-start: auto;
-    margin-inline: auto;
-  }
-
-  .valuation-gauge svg {
-    display: block;
-    inline-size: 100%;
-    block-size: auto;
-    overflow: visible;
-  }
-
-  .gauge-band {
-    transition: fill var(--transition);
-  }
-
-  .gauge-band[data-band="xl"] {
-    fill: #1f6ef0;
-  }
-
-  .gauge-band[data-band="low"] {
-    fill: #68a0f8;
-  }
-
-  .gauge-band[data-band="mid"] {
-    fill: #dfe3e8;
-  }
-
-  .gauge-band[data-band="high"] {
-    fill: #f57673;
-  }
-
-  .gauge-band[data-band="xh"] {
-    fill: #e03a3a;
-  }
-
-  .gauge-band[data-band="xl"][data-active] {
-    fill: var(--shenzhen);
-  }
-
-  .gauge-band[data-band="low"][data-active] {
-    fill: #2e7cf6;
-  }
-
-  .gauge-band[data-band="mid"][data-active] {
-    fill: #c7cdd6;
-  }
-
-  .gauge-band[data-band="high"][data-active] {
-    fill: #eb4340;
-  }
-
-  .gauge-band[data-band="xh"][data-active] {
-    fill: var(--error);
-  }
-
-  .gauge-tick {
-    fill: var(--muted);
-    font-size: 10px;
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .gauge-pointer {
-    color: var(--ink);
-    transform-box: view-box;
-    transform-origin: 120px 106px;
-    transform: rotate(var(--gauge-angle, -90deg));
-    transition: transform var(--transition);
-  }
-
-  .gauge-pointer-halo {
-    stroke: var(--bg);
-    stroke-width: 5;
-    stroke-linecap: round;
-  }
-
-  .gauge-pointer-needle {
-    stroke: currentColor;
-    stroke-width: 2.2;
-    stroke-linecap: round;
-  }
-
-  .gauge-pointer-dot {
-    fill: currentColor;
-    stroke: var(--bg);
-    stroke-width: 1.5;
-  }
-
-  .gauge-value {
-    fill: var(--ink);
-    font-size: 23px;
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    font-variant-numeric: tabular-nums;
+  .valuation-percentiles dd {
+    margin: 4px 0 0;
   }
 
   .valuation-charts {
@@ -852,20 +763,142 @@
   .valuation-price-line {
     color: var(--ink);
   }
+
+  /* ---------- 宽基流入 ---------- */
+  .inflow-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border-block: 1px solid var(--rule);
+  }
+
+  .inflow-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px 24px;
+    padding-block: 30px 14px;
+  }
+
+  .inflow-unit {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+
+  .inflow-warning {
+    margin-block-start: 20px;
+    padding: 10px 14px;
+    border: 1px solid var(--rule-strong);
+    border-inline-start: 2px solid var(--inflow-up);
+    border-radius: var(--radius);
+    background: var(--surface-subtle);
+    color: var(--ink-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+
+  .inflow-table-wrap {
+    max-block-size: min(64vh, 620px);
+    overflow: auto;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overscroll-behavior: contain;
+  }
+
+  .inflow-table {
+    inline-size: 100%;
+    min-inline-size: 620px;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .inflow-table :is(th, td) {
+    padding: 9px 12px;
+    text-align: end;
+    white-space: nowrap;
+    border-block-end: 1px solid var(--rule);
+  }
+
+  .inflow-table thead th:first-child {
+    text-align: start;
+  }
+
+  .inflow-table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--surface-subtle);
+    color: var(--ink-secondary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-block-end: 1px solid var(--rule-strong);
+  }
+
+  .inflow-table .inflow-date {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--bg);
+    color: var(--ink-secondary);
+    font-weight: 400;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .inflow-table thead .inflow-date {
+    z-index: 3;
+    background: var(--surface-subtle);
+  }
+
+  .inflow-table tbody tr:hover .inflow-date {
+    background: var(--surface-hover);
+  }
+
+  .inflow-table tbody tr:last-child :is(th, td) {
+    border-block-end: 0;
+  }
+
+  .inflow-table tfoot :is(th, td) {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    background: var(--bg);
+    font-weight: 600;
+    border-block-start: 1px solid var(--rule-strong);
+    border-block-end: 0;
+  }
+
+  .inflow-table tfoot .inflow-date {
+    z-index: 3;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .inflow-table tfoot tr:first-child :is(th, td) {
+    inset-block-end: var(--inflow-foot-row, 38px);
+    box-shadow: inset 0 1px 0 var(--rule);
+  }
+
+  .inflow-scroll-note {
+    display: none;
+    margin-block-start: 8px;
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
 }
 
 @media (max-width: 1080px) {
   @layer components {
     .valuation-summary {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .valuation-stat-gauge {
-      grid-column: 1 / -1;
-    }
-
-    .valuation-gauge {
-      max-inline-size: 260px;
+    .inflow-summary {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 }
@@ -1056,17 +1089,39 @@
     .valuation-price svg {
       block-size: 235px;
     }
+
+    .inflow-scroll-note {
+      display: block;
+    }
+
+    .inflow-table :is(th, td) {
+      padding: 8px 9px;
+      font-size: 0.75rem;
+    }
+
+    .inflow-toolbar {
+      padding-block: 22px 12px;
+    }
+
+    .inflow-unit {
+      display: none;
+    }
   }
 }
 
 @media (max-width: 520px) {
   @layer components {
-    .valuation-summary {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .valuation-stat:first-child,
+    .valuation-stat-percentiles {
+      grid-column: 1 / -1;
     }
 
-    .valuation-stat:first-child {
-      grid-column: 1 / -1;
+    .inflow-summary .valuation-stat {
+      padding: 14px 12px 12px;
+    }
+
+    .inflow-summary .valuation-stat strong {
+      font-size: 1.25rem;
     }
   }
 }
@@ -1086,8 +1141,6 @@
   .research-tabs button::after,
   .valuation-tabs button,
   .valuation-tabs button::after,
-  .gauge-band,
-  .gauge-pointer,
   #refresh,
   .chart-zoom button,
   .chart-frame,
@@ -1107,19 +1160,5 @@
   .chart-frame,
   .chart-tooltip {
     border-color: CanvasText;
-  }
-
-  .gauge-band {
-    fill: Canvas;
-    stroke: CanvasText;
-    stroke-width: 1;
-  }
-
-  .gauge-band[data-active] {
-    fill: Highlight;
-  }
-
-  .gauge-pointer {
-    color: CanvasText;
   }
 }

@@ -3,13 +3,12 @@ const refreshButton = document.getElementById("refresh");
 const refreshLabel = refreshButton.querySelector("span");
 const refreshStatus = document.getElementById("refresh-status");
 const content = document.getElementById("inflow-content");
-const body = document.getElementById("inflow-body");
-const foot = document.getElementById("inflow-foot");
 const warning = document.getElementById("inflow-warning");
 
-const UP_RGB = "201, 42, 42";
-const DOWN_RGB = "12, 122, 84";
 let payload;
+let chartKey;
+let pollTimer;
+let polling = false;
 
 function formatAmount(value) {
   if (!Number.isFinite(value)) return "—";
@@ -22,42 +21,16 @@ function toneOf(value) {
   return value > 0 ? "var(--inflow-up)" : "var(--inflow-down)";
 }
 
-/** 单元格热力：按列内最大绝对值归一化，深浅只表示相对强弱 */
-function paint(cell, value, max, strong) {
-  if (!Number.isFinite(value)) {
-    cell.textContent = "—";
-    cell.style.color = "var(--muted)";
-    cell.style.backgroundColor = "";
-    return;
-  }
-  cell.textContent = formatAmount(value);
-  cell.style.color = toneOf(value);
-  const ratio = max > 0 ? Math.min(1, Math.abs(value) / max) : 0;
-  if (ratio > 0.02) {
-    const alpha = 0.05 + 0.55 * ratio ** 0.7;
-    cell.style.backgroundColor = `rgba(${value > 0 ? UP_RGB : DOWN_RGB}, ${alpha.toFixed(3)})`;
-    if (alpha > 0.42) cell.style.color = "#ffffff";
-  } else {
-    cell.style.backgroundColor = "";
-  }
-  if (strong) cell.style.fontWeight = "600";
-}
-
 function sumRows(rows, key) {
   const values = rows.map((row) => row.values[key]).filter(Number.isFinite);
   return values.length ? values.reduce((total, value) => total + value, 0) : NaN;
-}
-
-function valueOf(row, column) {
-  return column.available === false ? NaN : row.values[column.key];
 }
 
 function renderSummary() {
   const rows = payload.rows;
   const latest = rows[0];
   document.getElementById("inflow-date").textContent = latest.date;
-  document.getElementById("inflow-coverage").textContent =
-    `${payload.coverage.etfs} 只宽基 ETF · ${payload.coverage.szAvailable ? "沪深两市" : "仅沪市"}`;
+  document.getElementById("inflow-coverage").textContent = `${payload.coverage.etfs} 只 ETF · 上交所份额`;
 
   const latestTotal = latest.values.total;
   const totalCell = document.getElementById("inflow-latest");
@@ -75,128 +48,329 @@ function renderSummary() {
       : "";
   }
 
-  const notes = [];
-  if (!payload.coverage.szAvailable) notes.push("沪市口径");
-  if (payload.coverage.missingDays) notes.push(`${payload.coverage.missingDays} 个交易日缺份额`);
-  document.getElementById("inflow-latest-note").textContent = notes.length ? notes.join(" · ") : "全部宽基 ETF";
-
-  warning.hidden = payload.coverage.szAvailable;
-}
-
-function renderTable() {
-  const rows = payload.rows;
-  const columns = payload.columns;
-  // 每列独立归一化：合计与创业板指的绝对量级差一个数量级
-  const maxes = Object.fromEntries(columns.map((column) => [
-    column.key,
-    column.available === false
-      ? 0
-      : Math.max(...rows.map((row) => Math.abs(row.values[column.key] ?? 0)), 0),
-  ]));
-
-  body.replaceChildren(...rows.map((row) => {
-    const tr = document.createElement("tr");
-    const dateCell = document.createElement("th");
-    dateCell.scope = "row";
-    dateCell.textContent = row.date;
-    dateCell.className = "inflow-date";
-    tr.append(dateCell);
-    for (const column of columns) {
-      const cell = document.createElement("td");
-      paint(cell, valueOf(row, column), maxes[column.key], column.key === "total");
-      if (column.key === "total") cell.className = "inflow-total";
-      tr.append(cell);
-    }
-    return tr;
-  }));
-
-  const windows = [
-    { label: "近 5 日", rows: rows.slice(0, 5) },
-    { label: `近 ${rows.length} 日`, rows },
-  ];
-  foot.replaceChildren(...windows.map(({ label, rows: window }) => {
-    const tr = document.createElement("tr");
-    const labelCell = document.createElement("th");
-    labelCell.scope = "row";
-    labelCell.textContent = label;
-    labelCell.className = "inflow-date";
-    tr.append(labelCell);
-    for (const column of columns) {
-      const cell = document.createElement("td");
-      const value = column.available === false ? NaN : sumRows(window, column.key);
-      cell.textContent = formatAmount(value);
-      cell.style.color = toneOf(value);
-      if (column.key === "total") cell.className = "inflow-total";
-      tr.append(cell);
-    }
-    return tr;
-  }));
-
-  // 两行表尾都吸附在底部，第一行要向上让出第二行的高度
-  requestAnimationFrame(() => {
-    const height = foot.rows[1]?.offsetHeight ?? 38;
-    foot.style.setProperty("--inflow-foot-row", `${height}px`);
-  });
+  const missingDays = payload.coverage.missingDays;
+  warning.hidden = missingDays === 0;
+  warning.textContent = `${missingDays} 个交易日缺少合计净流入数据，累计值按可用数据计算。`;
 }
 
 function render(data) {
+  if (!payload) {
+    const funds = data.columns.slice(1);
+    chartKey = funds[0].key;
+    tabs.replaceChildren(...funds.map(({ key, name }) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = name;
+      button.dataset.key = key;
+      button.setAttribute("aria-pressed", String(key === chartKey));
+      button.addEventListener("click", () => {
+        chartKey = key;
+        for (const item of tabs.children) item.setAttribute("aria-pressed", String(item.dataset.key === key));
+        renderChart();
+      });
+      return button;
+    }));
+  }
   payload = data;
   content.hidden = false;
   status.hidden = true;
-  document.getElementById("inflow-method").textContent =
-    `${payload.method} 数据核对时间 ${payload.checkedAt.slice(0, 19).replace("T", " ")}，最新交易日 ${payload.tradeDate}。`;
   renderSummary();
-  renderTable();
+  renderChart();
 }
 
-async function load(force = false) {
-  refreshButton.disabled = true;
-  refreshLabel.textContent = force ? "刷新中…" : "加载中…";
-  refreshStatus.removeAttribute("data-error");
+// ---------------------------------------------------------------- 日线图
+const SVG_NS = "http://www.w3.org/2000/svg";
+const tabs = document.getElementById("inflow-tabs");
+const fundSummary = document.getElementById("inflow-etf-summary");
+const chartSvg = document.getElementById("inflow-chart");
+const chartHint = document.getElementById("inflow-chart-hint");
+const chartFrame = document.getElementById("inflow-chart-wrap");
+const chartTip = document.getElementById("inflow-chart-tip");
+
+function svgNode(tag, attrs = {}, text) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+const WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const shortDay = (day) => day.slice(5).replace("-", "/");
+const weekdayOf = (day) => WEEK[new Date(day).getUTCDay()];
+
+function renderChart() {
+  const { rows, series } = payload;
+  const { dates } = series;
+  const prices = series.close[chartKey];
+  const amounts = series.amount[chartKey];
+  const flows = series.inflow[chartKey];
+  const fund = payload.columns.find(({ key }) => key === chartKey);
+  const latest = formatAmount(rows[0].values[chartKey]);
+  const recent = formatAmount(sumRows(rows.slice(0, 5), chartKey));
+  const month = formatAmount(sumRows(rows.slice(0, 20), chartKey));
+  fundSummary.textContent = `净流入（亿元）· 最新 ${latest} · 近 5 日 ${recent} · 近 20 日 ${month}`;
+  const count = dates.length;
+
+  chartSvg.replaceChildren();
+  chartTip.hidden = true;
+  if (count < 2 || !prices.some(Number.isFinite)) {
+    chartHint.hidden = false;
+    chartHint.textContent = "该 ETF 暂无足够的日线数据。";
+    chartSvg.setAttribute("viewBox", "0 0 1 1");
+    return;
+  }
+  chartHint.hidden = true;
+
+  const width = chartFrame.clientWidth || 760;
+  const height = Math.round(Math.min(420, Math.max(300, width * 0.42)));
+  const left = 60;
+  const right = 18;
+  const top = 20;
+  const bottom = 24;
+  const plotW = width - left - right;
+  const priceH = Math.round((height - top - bottom - 18) * 0.64);
+  const priceTop = top + 16;
+  const priceBot = priceTop + priceH;
+  const volTop = priceBot + 28;
+  const volBottom = height - bottom;
+  const volH = volBottom - volTop;
+
+  const mapX = (index) => left + (plotW * index) / (count - 1);
+  const finitePrices = prices.filter(Number.isFinite);
+  const rawMin = Math.min(...finitePrices);
+  const rawMax = Math.max(...finitePrices);
+  const pad = (rawMax - rawMin) * 0.08 || rawMax * 0.01;
+  const pMin = rawMin - pad;
+  const pMax = rawMax + pad;
+  const mapY = (value) => priceBot - ((value - pMin) / (pMax - pMin)) * priceH;
+  const maxAmount = Math.max(...amounts.filter(Number.isFinite), 1);
+
+  const nodes = [
+    svgNode("title", { id: "inflow-chart-title" }, `${fund.name}收盘价与成交额`),
+    svgNode("desc", { id: "inflow-chart-desc" }, "上方是 ETF 每日收盘价，下方是估算成交额，柱色表示当日净流入方向。"),
+  ];
+
+  for (let step = 0; step <= 3; step += 1) {
+    const value = pMin + ((pMax - pMin) * step) / 3;
+    const y = mapY(value);
+    nodes.push(
+      svgNode("line", { x1: left, y1: y, x2: left + plotW, y2: y, stroke: "var(--grid)" }),
+      svgNode("text", {
+        x: left - 8, y: y + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 11,
+      }, value.toFixed(3)),
+    );
+  }
+
+  nodes.push(
+    svgNode("text", { x: left + plotW, y: top + 2, "text-anchor": "end", fill: "var(--muted)", "font-size": 11 },
+      `${fund.key} 收盘价（元）`),
+    svgNode("text", { x: left + plotW, y: volTop - 9, "text-anchor": "end", fill: "var(--muted)", "font-size": 11 },
+      `估算成交额（亿元，0–${Math.round(maxAmount)}）`),
+  );
+
+  let path = "";
+  let open = false;
+  prices.forEach((value, index) => {
+    if (!Number.isFinite(value)) {
+      open = false;
+      return;
+    }
+    path += `${open ? "L" : "M"}${mapX(index).toFixed(2)},${mapY(value).toFixed(2)} `;
+    open = true;
+  });
+  nodes.push(svgNode("path", {
+    d: path.trim(), fill: "none", stroke: "var(--ink)", "stroke-width": 1.3,
+    "stroke-linejoin": "round", "stroke-linecap": "round",
+  }));
+
+  const barW = Math.max(1, Math.min(14, (plotW / count) * 0.62));
+  amounts.forEach((value, index) => {
+    if (!Number.isFinite(value) || value <= 0) return;
+    const h = Math.max(1, (value / maxAmount) * (volH - 4));
+    const flow = flows[index];
+    const color = !Number.isFinite(flow) || Math.abs(flow) < 0.005
+      ? "var(--axis)"
+      : flow > 0 ? "var(--inflow-up)" : "var(--inflow-down)";
+    nodes.push(svgNode("rect", {
+      x: (mapX(index) - barW / 2).toFixed(2), y: (volBottom - h).toFixed(2),
+      width: barW.toFixed(2), height: h.toFixed(2), fill: color, opacity: 0.85,
+    }));
+  });
+
+  nodes.push(svgNode("line", { x1: left, y1: volBottom, x2: left + plotW, y2: volBottom, stroke: "var(--axis)" }));
+
+  // 月份切换处打点，跨年也能读
+  const labelIndexes = [];
+  dates.forEach((day, index) => {
+    const previous = dates[index - 1];
+    if (index === 0 || !previous || previous.slice(0, 7) !== day.slice(0, 7)) {
+      if (!labelIndexes.length || index - labelIndexes.at(-1) > 12) labelIndexes.push(index);
+    }
+  });
+  if (labelIndexes.at(-1) !== count - 1) {
+    // 末尾标签会和最近的月份标签挤在一起时，用末日替换它
+    if (count - 1 - labelIndexes.at(-1) < 16) labelIndexes.pop();
+    labelIndexes.push(count - 1);
+  }
+  for (const index of labelIndexes) {
+    nodes.push(svgNode("text", {
+      x: mapX(index), y: height - 6,
+      "text-anchor": index === 0 ? "start" : index === count - 1 ? "end" : "middle",
+      fill: "var(--muted)", "font-size": 11,
+    }, shortDay(dates[index])));
+  }
+
+  const crosshair = svgNode("line", {
+    x1: left, x2: left, y1: priceTop, y2: volBottom, stroke: "var(--axis)",
+    "stroke-dasharray": "3 3", visibility: "hidden",
+  });
+  const marker = svgNode("circle", {
+    r: 3, fill: "var(--bg)", stroke: "var(--ink)", "stroke-width": 1.5, visibility: "hidden",
+  });
+  const overlay = svgNode("rect", {
+    x: left - 4, y: priceTop - 6, width: plotW + 8, height: volBottom - priceTop + 10, fill: "transparent",
+  });
+  nodes.push(crosshair, marker, overlay);
+
+  chartSvg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  chartSvg.replaceChildren(...nodes);
+
+  function showAt(index) {
+    const x = mapX(index);
+    crosshair.setAttribute("x1", x);
+    crosshair.setAttribute("x2", x);
+    crosshair.setAttribute("visibility", "visible");
+    const price = prices[index];
+    if (Number.isFinite(price)) {
+      marker.setAttribute("cx", x);
+      marker.setAttribute("cy", mapY(price));
+      marker.setAttribute("visibility", "visible");
+    } else {
+      marker.setAttribute("visibility", "hidden");
+    }
+
+    const previous = prices.slice(0, index).reverse().find(Number.isFinite);
+    const delta = Number.isFinite(price) && Number.isFinite(previous) ? (price - previous) / previous * 100 : null;
+    const flow = flows[index];
+    const amount = amounts[index];
+    const lines = [
+      `<strong>${dates[index]} ${weekdayOf(dates[index])}</strong>`,
+      Number.isFinite(price)
+        ? `收盘 ${price.toFixed(3)}${delta === null ? "" : `<span style="color:${delta >= 0 ? "var(--inflow-up)" : "var(--inflow-down)"}">  ${delta >= 0 ? "+" : ""}${delta.toFixed(2)}%</span>`}`
+        : "收盘 —",
+      Number.isFinite(amount) ? `估算成交额 ${amount.toFixed(1)} 亿` : "估算成交额 —",
+      Number.isFinite(flow)
+        ? `净流入 <span style="color:${flow >= 0 ? "var(--inflow-up)" : "var(--inflow-down)"}">${formatAmount(flow)} 亿</span>`
+        : "净流入 —",
+    ];
+    chartTip.innerHTML = lines.join("<br>");
+    chartTip.hidden = false;
+    const cardWidth = chartTip.offsetWidth;
+    const candidate = x > width / 2 ? x - cardWidth - 12 : x + 12;
+    chartTip.style.left = `${Math.max(6, Math.min(width - cardWidth - 6, candidate))}px`;
+    chartTip.style.top = `${priceTop + 2}px`;
+  }
+
+  function hide() {
+    crosshair.setAttribute("visibility", "hidden");
+    marker.setAttribute("visibility", "hidden");
+    chartTip.hidden = true;
+  }
+
+  overlay.addEventListener("mousemove", (event) => {
+    const rect = chartSvg.getBoundingClientRect();
+    const ratio = (event.clientX - rect.left) / rect.width;
+    const index = Math.round(((ratio * width - left) / plotW) * (count - 1));
+    if (index < 0 || index >= count) {
+      hide();
+      return;
+    }
+    showAt(index);
+  });
+  overlay.addEventListener("mouseleave", hide);
+}
+
+// ---------------------------------------------------------------- 同步
+async function loadSnapshot() {
+  const response = await fetch("/api/inflow/snapshot", { cache: "no-store" });
+  if (!response.ok) return false;
+  const data = await response.json();
+  if (!data.rows?.length) return false;
+  render(data);
+  return true;
+}
+
+async function pollStatus() {
+  if (polling) return;
+  polling = true;
+  clearTimeout(pollTimer);
   try {
-    if (!force) {
-      const snapshot = await fetch("/api/inflow/snapshot", { cache: "no-store" });
-      if (snapshot.ok) {
-        const data = await snapshot.json();
-        if (data.rows?.length) {
-          render(data);
-          refreshStatus.textContent = `本地快照 · 截至 ${data.tradeDate}`;
-          refreshButton.disabled = false;
-          refreshLabel.textContent = "刷新数据";
-        }
-      }
+    const response = await fetch("/api/inflow/status", { cache: "no-store" });
+    const state = await response.json();
+    if (state.syncing) {
+      refreshButton.disabled = true;
+      refreshLabel.textContent = "同步中…";
+      refreshStatus.removeAttribute("data-error");
+      refreshStatus.textContent = state.stage || "正在同步";
+      pollTimer = setTimeout(pollStatus, 2500);
+      return;
     }
-    const response = await fetch("/api/inflow", {
-      method: force ? "POST" : "GET",
-      cache: "no-store",
-      signal: AbortSignal.timeout(240_000),
-    });
-    const data = await response.json();
-    if (!response.ok || data.error) throw new Error(data.error ?? `HTTP ${response.status}`);
-    const source = response.headers.get("X-Inflow-Source");
-    const isCache = source === "cache" || source === "cache-stale";
-    if (data.rows?.length && (!isCache || payload?.checkedAt !== data.checkedAt)) render(data);
-    const sourceMessage = {
-      cache: `本地快照 · 截至 ${data.tradeDate}`,
-      "cache-stale": `本地快照 · 后台更新中`,
-      snapshot: `刷新失败 · 本地快照截至 ${data.tradeDate}`,
-      unsaved: "已获取数据 · 本次未保存到本地",
-    };
-    refreshStatus.textContent = sourceMessage[source] ?? `已更新 ${data.checkedAt.slice(11, 19)}`;
-  } catch (error) {
-    refreshStatus.setAttribute("data-error", "");
-    refreshStatus.textContent = "获取失败，稍后重试";
-    if (!payload) {
-      status.hidden = false;
-      status.textContent = "流入数据加载失败，请稍后刷新重试。";
-    }
-  } finally {
     refreshButton.disabled = false;
-    refreshLabel.textContent = "刷新数据";
-    if (!payload) status.hidden = false;
+    refreshLabel.textContent = "同步最新数据";
+    if (state.error) {
+      refreshStatus.setAttribute("data-error", "");
+      refreshStatus.textContent = `同步失败：${state.error}`;
+      if (!payload) status.textContent = "尚无本地快照，且同步失败，请检查网络后重试。";
+      return;
+    }
+    const loaded = await loadSnapshot();
+    refreshStatus.removeAttribute("data-error");
+    refreshStatus.textContent = loaded
+      ? `已同步 ${state.tradeDate ?? ""} · 共 ${state.days ?? 0} 个交易日`
+      : "尚无可用快照";
+  } catch {
+    refreshButton.disabled = false;
+    refreshLabel.textContent = "同步最新数据";
+    refreshStatus.setAttribute("data-error", "");
+    refreshStatus.textContent = "离线状态 · 显示本地快照";
+  } finally {
+    polling = false;
   }
 }
 
-refreshButton.addEventListener("click", () => load(true));
+async function startSync(full = false) {
+  refreshButton.disabled = true;
+  refreshLabel.textContent = full ? "回补中…" : "同步中…";
+  refreshStatus.textContent = "已提交同步任务";
+  try {
+    await fetch(`/api/inflow${full ? "?full=1" : ""}`, { method: "POST", cache: "no-store" });
+  } catch {
+    refreshStatus.setAttribute("data-error", "");
+    refreshStatus.textContent = "离线状态 · 显示本地快照";
+    refreshButton.disabled = false;
+    refreshLabel.textContent = "同步最新数据";
+    return;
+  }
+  pollStatus();
+}
 
-load();
+refreshButton.addEventListener("click", () => startSync(false));
+
+(async () => {
+  const loaded = await loadSnapshot();
+  if (loaded) {
+    refreshStatus.textContent = `本地快照 · 截至 ${payload.tradeDate}`;
+    // 打开页面时顺带探一次是否有新交易日
+    fetch("/api/inflow", { cache: "no-store" })
+      .then(() => pollStatus())
+      .catch(() => {
+        refreshStatus.textContent = `离线快照 · 截至 ${payload.tradeDate}`;
+      });
+    return;
+  }
+  startSync(true);
+})();
+
+window.addEventListener("resize", () => {
+  if (payload?.series) renderChart();
+});

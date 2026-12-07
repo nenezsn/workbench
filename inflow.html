@@ -22,7 +22,7 @@
     <header class="page-header">
       <div>
         <h1>宽基流入</h1>
-        <p>宽基指数 ETF 每日申赎资金净流入，单位亿元</p>
+        <p>宽基 ETF 每日净申赎</p>
       </div>
       <div class="refresh-controls">
         <button id="refresh" type="button" disabled>
@@ -37,7 +37,7 @@
 
     <p id="inflow-status" class="research-status" role="status">正在加载流入数据…</p>
 
-    <section id="inflow-content" hidden aria-label="宽基指数资金净流入">
+    <section id="inflow-content" hidden aria-label="宽基 ETF 资金净流入">
       <div class="inflow-summary">
         <div class="valuation-stat">
           <span>最新交易日</span>
@@ -47,7 +47,6 @@
         <div class="valuation-stat">
           <span>合计净流入<small>亿元</small></span>
           <strong id="inflow-latest">—</strong>
-          <small id="inflow-latest-note">全部宽基 ETF</small>
         </div>
         <div class="valuation-stat">
           <span>近 5 日累计<small>亿元</small></span>
@@ -61,40 +60,20 @@
         </div>
       </div>
 
-      <p id="inflow-warning" class="inflow-warning" role="status" hidden>
-        深交所份额接口本次未取到数据，合计为沪市口径、创业板指留空；可点右上角「刷新数据」重试。
-      </p>
+      <p id="inflow-warning" class="inflow-warning" role="status" hidden></p>
 
       <div class="inflow-toolbar">
-        <h2>每日净流入</h2>
-        <p class="inflow-unit">单位：亿元 · 红色为净流入，绿色为净流出</p>
+        <div>
+          <h2>ETF 收盘价与成交额</h2>
+          <p id="inflow-etf-summary" class="inflow-unit" aria-live="polite"></p>
+        </div>
+        <div class="inflow-tabs" id="inflow-tabs" role="group" aria-label="切换 ETF"></div>
       </div>
 
-      <div class="inflow-table-wrap" tabindex="0" role="region" aria-label="每日净流入表格">
-        <table class="inflow-table">
-          <thead>
-            <tr>
-              <th scope="col">日期</th>
-              <th scope="col">合计</th>
-              <th scope="col">沪深300</th>
-              <th scope="col">中证500</th>
-              <th scope="col">中证1000</th>
-              <th scope="col">科创50</th>
-              <th scope="col">创业板指</th>
-            </tr>
-          </thead>
-          <tbody id="inflow-body"></tbody>
-          <tfoot id="inflow-foot"></tfoot>
-        </table>
-      </div>
-      <p class="inflow-scroll-note">表格可横向滑动查看全部指数</p>
-
-      <div class="chart-notes">
-        <p id="inflow-method"></p>
-        <p>净流入按「当日场内份额 − 上一交易日场内份额」× 当日收盘价折算，反映的是 ETF 申赎带来的资金进出，与二级市场主动买卖（成交额、主力净流入）不是同一口径。</p>
-        <p>份额来自<a href="https://www.sse.com.cn/" target="_blank" rel="noopener">上交所</a>、<a href="https://www.szse.cn/" target="_blank" rel="noopener">深交所</a>每日披露的 ETF 份额，价格来自新浪财经日线（不复权）。份额折算、拆分、新发建仓等非申赎事件会造成份额跳变，单日份额变动超过 50% 的样本已剔除。</p>
-        <p>「合计」为跟踪下列宽基指数的全部 ETF 之和：沪深300、中证500、中证1000、科创50、创业板指、上证50、中证A500、中证A50、中证2000、创业板50、科创100、深证100、中证800、中证100。每只 ETF 只归入其跟踪的指数，不重复计算。</p>
-        <p>红色为净流入，绿色为净流出；颜色深浅按该列当期的最大绝对值归一化，仅用于横向比较强弱，不代表绝对规模。</p>
+      <div class="inflow-chart-frame" id="inflow-chart-wrap">
+        <p class="inflow-chart-hint" id="inflow-chart-hint">正在等待日线数据…</p>
+        <svg id="inflow-chart" role="img" aria-labelledby="inflow-chart-title" aria-describedby="inflow-chart-desc"></svg>
+        <div class="chart-tooltip" id="inflow-chart-tip" hidden></div>
       </div>
     </section>
   </main>

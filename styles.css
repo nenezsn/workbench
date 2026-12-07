@@ -787,6 +787,60 @@
     font-size: 0.75rem;
   }
 
+  .inflow-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .inflow-tabs button {
+    padding: 4px 12px;
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    cursor: pointer;
+    transition: color var(--transition), border-color var(--transition), background var(--transition);
+  }
+
+  .inflow-tabs button:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .inflow-tabs button[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .inflow-chart-frame {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+
+  .inflow-chart-frame svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .inflow-chart-frame svg text {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .inflow-chart-hint {
+    padding: 48px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8125rem;
+  }
+
   .inflow-warning {
     margin-block-start: 20px;
     padding: 10px 14px;
@@ -881,13 +935,6 @@
   .inflow-table tfoot tr:first-child :is(th, td) {
     inset-block-end: var(--inflow-foot-row, 38px);
     box-shadow: inset 0 1px 0 var(--rule);
-  }
-
-  .inflow-scroll-note {
-    display: none;
-    margin-block-start: 8px;
-    color: var(--muted);
-    font-size: 0.75rem;
   }
 }
 
@@ -1088,10 +1135,6 @@
 
     .valuation-price svg {
       block-size: 235px;
-    }
-
-    .inflow-scroll-note {
-      display: block;
     }
 
     .inflow-table :is(th, td) {

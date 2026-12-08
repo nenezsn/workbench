@@ -228,12 +228,12 @@ async function initialize() {
     redraw();
   }
 
-  async function refresh() {
+  async function refresh(force = false) {
     refreshButton.disabled = true;
     refreshLabel.textContent = "刷新中…";
     status.removeAttribute("data-error");
     try {
-      const response = await fetch("/api/data", { cache: "no-store", signal: AbortSignal.timeout(12_000) });
+      const response = await fetch(force ? "/api/data?force=1" : "/api/data", { cache: "no-store", signal: AbortSignal.timeout(12_000) });
       if (!response.ok) throw new Error("行情请求失败");
       const { windDaily, windQuote, checkedAt } = await response.json();
 
@@ -336,8 +336,8 @@ async function initialize() {
     showCursor(Math.min(max, Math.max(min, next)));
     chartReadout.textContent = [...tooltip.children].map((row) => row.textContent).join("。 ");
   });
-  refreshButton.addEventListener("click", refresh);
-  refresh();
+  refreshButton.addEventListener("click", () => refresh(true));
+  refresh(false);
 }
 
 initialize().catch(() => {

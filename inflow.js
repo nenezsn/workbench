@@ -21,30 +21,29 @@ function toneOf(value) {
   return value > 0 ? "var(--inflow-up)" : "var(--inflow-down)";
 }
 
-function sumRows(rows, key) {
-  const values = rows.map((row) => row.values[key]).filter(Number.isFinite);
-  return values.length ? values.reduce((total, value) => total + value, 0) : NaN;
+function sumTail(values, days) {
+  const finite = values.slice(-days).filter(Number.isFinite);
+  return finite.length ? finite.reduce((total, value) => total + value, 0) : NaN;
 }
 
 function renderSummary() {
-  const rows = payload.rows;
-  const latest = rows[0];
-  document.getElementById("inflow-date").textContent = latest.date;
+  const { dates, inflow } = payload.series;
+  document.getElementById("inflow-date").textContent = dates.at(-1);
   document.getElementById("inflow-coverage").textContent = `${payload.coverage.etfs} 只 ETF · 上交所份额`;
 
-  const latestTotal = latest.values.total;
+  const latestTotal = inflow.total.at(-1);
   const totalCell = document.getElementById("inflow-latest");
   totalCell.textContent = formatAmount(latestTotal);
   totalCell.style.color = toneOf(latestTotal);
 
   for (const [id, noteId, days] of [["inflow-5d", "inflow-5d-note", 5], ["inflow-20d", "inflow-20d-note", 20]]) {
-    const window = rows.slice(0, days);
-    const value = sumRows(window, "total");
+    const windowDates = dates.slice(-days);
+    const value = sumTail(inflow.total, days);
     const cell = document.getElementById(id);
     cell.textContent = formatAmount(value);
     cell.style.color = toneOf(value);
-    document.getElementById(noteId).textContent = window.length
-      ? `${window.at(-1).date} 至 ${window[0].date}`
+    document.getElementById(noteId).textContent = windowDates.length
+      ? `${windowDates[0]} 至 ${windowDates.at(-1)}`
       : "";
   }
 
@@ -99,15 +98,15 @@ const shortDay = (day) => day.slice(5).replace("-", "/");
 const weekdayOf = (day) => WEEK[new Date(day).getUTCDay()];
 
 function renderChart() {
-  const { rows, series } = payload;
+  const { series } = payload;
   const { dates } = series;
   const prices = series.close[chartKey];
   const amounts = series.amount[chartKey];
   const flows = series.inflow[chartKey];
   const fund = payload.columns.find(({ key }) => key === chartKey);
-  const latest = formatAmount(rows[0].values[chartKey]);
-  const recent = formatAmount(sumRows(rows.slice(0, 5), chartKey));
-  const month = formatAmount(sumRows(rows.slice(0, 20), chartKey));
+  const latest = formatAmount(flows.at(-1));
+  const recent = formatAmount(sumTail(flows, 5));
+  const month = formatAmount(sumTail(flows, 20));
   fundSummary.textContent = `净流入（亿元）· 最新 ${latest} · 近 5 日 ${recent} · 近 20 日 ${month}`;
   const count = dates.length;
 
@@ -295,24 +294,24 @@ async function loadSnapshot() {
   const response = await fetch("/api/inflow/snapshot", { cache: "no-store" });
   if (!response.ok) return false;
   const data = await response.json();
-  if (!data.rows?.length) return false;
+  if (!data.series?.dates?.length) return false;
   render(data);
   return true;
 }
 
-async function pollStatus() {
+async function pollStatus(check = false) {
   if (polling) return;
   polling = true;
   clearTimeout(pollTimer);
   try {
-    const response = await fetch("/api/inflow/status", { cache: "no-store" });
+    const response = await fetch(check ? "/api/inflow/status?check=1" : "/api/inflow/status", { cache: "no-store" });
     const state = await response.json();
     if (state.syncing) {
       refreshButton.disabled = true;
       refreshLabel.textContent = "同步中…";
       refreshStatus.removeAttribute("data-error");
       refreshStatus.textContent = state.stage || "正在同步";
-      pollTimer = setTimeout(pollStatus, 2500);
+      pollTimer = setTimeout(() => pollStatus(false), 2500);
       return;
     }
     refreshButton.disabled = false;
@@ -323,7 +322,8 @@ async function pollStatus() {
       if (!payload) status.textContent = "尚无本地快照，且同步失败，请检查网络后重试。";
       return;
     }
-    const loaded = await loadSnapshot();
+    const needsReload = !payload || (state.at && state.at !== payload.checkedAt);
+    const loaded = needsReload ? await loadSnapshot() : true;
     refreshStatus.removeAttribute("data-error");
     refreshStatus.textContent = loaded
       ? `已同步 ${state.tradeDate ?? ""} · 共 ${state.days ?? 0} 个交易日`
@@ -351,7 +351,7 @@ async function startSync(full = false) {
     refreshLabel.textContent = "同步最新数据";
     return;
   }
-  pollStatus();
+  pollStatus(false);
 }
 
 refreshButton.addEventListener("click", () => startSync(false));
@@ -360,12 +360,8 @@ refreshButton.addEventListener("click", () => startSync(false));
   const loaded = await loadSnapshot();
   if (loaded) {
     refreshStatus.textContent = `本地快照 · 截至 ${payload.tradeDate}`;
-    // 打开页面时顺带探一次是否有新交易日
-    fetch("/api/inflow", { cache: "no-store" })
-      .then(() => pollStatus())
-      .catch(() => {
-        refreshStatus.textContent = `离线快照 · 截至 ${payload.tradeDate}`;
-      });
+    // 打开页面时通过轻量状态接口探一次是否需要后台同步
+    pollStatus(true);
     return;
   }
   startSync(true);

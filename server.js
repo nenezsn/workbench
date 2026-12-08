@@ -1,13 +1,20 @@
+import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join } from "node:path";
+import { brotliCompressSync, constants as zlibConstants, gzipSync } from "node:zlib";
 
 const HOST = process.env.HOST ?? "0.0.0.0";
 const PORT = Number(process.env.PORT ?? 8766);
 const TZ_OFFSET_MS = 8 * 3600_000;
+const JSON_TYPE = "application/json; charset=utf-8";
+const COMPRESS_THRESHOLD = 1024;
+const BROTLI_OPTIONS = { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 4 } };
 const WIND_HOME = "https://www.windindices.com/";
 const WIND_API = new URL("indicesWebsite/api/", WIND_HOME);
 const WIND_PARAMS = { indexId: "881001.WI", lan: "cn" };
+const WIND_TRADING_TTL_MS = 20_000;
+const WIND_IDLE_TTL_MS = 5 * 60_000;
 const assets = new Map([
   ["/", ["index.html", "text/html; charset=utf-8"]],
   ["/index.html", ["index.html", "text/html; charset=utf-8"]],
@@ -19,11 +26,36 @@ const assets = new Map([
   ["/styles.css", ["styles.css", "text/css; charset=utf-8"]],
   ["/chart.js", ["chart.js", "text/javascript; charset=utf-8"]],
   ["/research.js", ["research.js", "text/javascript; charset=utf-8"]],
-  ["/data/519-vs-924.json", ["data/519-vs-924.json", "application/json; charset=utf-8"]],
-  ["/data/hk-equity-research.json", ["data/hk_equity_research_2026-12-05.json", "application/json; charset=utf-8"]],
-  ["/data/etf-index-map.json", ["data/etf-index-map.json", "application/json; charset=utf-8"]],
+  ["/data/519-vs-924.json", ["data/519-vs-924.json", JSON_TYPE]],
+  ["/data/hk-equity-research.json", ["data/hk_equity_research_2026-12-05.json", JSON_TYPE]],
+  ["/data/etf-index-map.json", ["data/etf-index-map.json", JSON_TYPE]],
 ]);
+let windCache;
 let pendingRefresh;
+
+function prepareBody(body, type) {
+  const raw = Buffer.isBuffer(body) ? body : Buffer.from(body);
+  const etag = `"${createHash("sha256").update(raw).digest("base64url").slice(0, 16)}"`;
+  const compressible = raw.length >= COMPRESS_THRESHOLD;
+  return {
+    type,
+    raw,
+    etag,
+    br: compressible ? brotliCompressSync(raw, BROTLI_OPTIONS) : null,
+    gzip: compressible ? gzipSync(raw) : null,
+  };
+}
+
+const fileCache = new Map();
+const assetCache = new Map();
+for (const [route, [file, type]] of assets) {
+  let prepared = fileCache.get(file);
+  if (!prepared) {
+    prepared = prepareBody(await readFile(new URL(file, import.meta.url)), type);
+    fileCache.set(file, prepared);
+  }
+  assetCache.set(route, prepared);
+}
 
 async function readWind(path, params) {
   const url = new URL(path, WIND_API);
@@ -77,6 +109,14 @@ async function windIntraday() {
   return [day, time, price(newPrice.at(-1))];
 }
 
+function windTtlMs() {
+  const now = new Date(Date.now() + TZ_OFFSET_MS);
+  const day = now.getUTCDay();
+  const minutes = now.getUTCHours() * 60 + now.getUTCMinutes();
+  const trading = day >= 1 && day <= 5 && minutes >= 9 * 60 && minutes <= 15 * 60 + 30;
+  return trading ? WIND_TRADING_TTL_MS : WIND_IDLE_TTL_MS;
+}
+
 async function fetchWind() {
   const [daily, intraday] = await Promise.allSettled([windDaily(), windIntraday()]);
   if (daily.status === "rejected") console.warn("万得全 A 日线请求失败", daily.reason.message);
@@ -92,10 +132,10 @@ async function fetchWind() {
     windQuote: intraday.status === "fulfilled" ? intraday.value : null,
     checkedAt,
   };
-  return {
-    status: data.windDaily || data.windQuote ? 200 : 502,
-    body: JSON.stringify(data),
-  };
+  const status = data.windDaily || data.windQuote ? 200 : 502;
+  const prepared = prepareBody(JSON.stringify(data), JSON_TYPE);
+  if (status === 200) windCache = { at: Date.now(), prepared };
+  return { status, prepared };
 }
 
 // ---------------------------------------------------------------- 估值
@@ -119,15 +159,62 @@ const VALUATION_SNAPSHOT = new URL("data/valuation-snapshot.json", import.meta.u
 const VALUATION_CACHE_DIR = process.env.TMPDIR ?? "/tmp";
 const VALUATION_SNAPSHOT_CACHE = join(VALUATION_CACHE_DIR, "market-workbench-valuation-snapshot.json");
 const VALUATION_SNAPSHOT_TEMP = `${VALUATION_SNAPSHOT_CACHE}.${process.pid}.tmp`;
-let valuationSnapshot = await readFile(VALUATION_SNAPSHOT_CACHE, "utf8")
+
+// 补齐 5 年分位，并把快照规整成对象；本地文件与云端快照走同一套口径
+function normalizeValuationSnapshot(text) {
+  const snapshot = typeof text === "string" ? JSON.parse(text) : text;
+  for (const index of snapshot.indices) {
+    index.pePercentile5 = percentileOf(index.peHist, index.pe, 5);
+  }
+  return snapshot;
+}
+
+function createValuationView(snapshot) {
+  const summaries = snapshot.indices.map(({ peHist, peLines, pbHist, pbLines, kline, ...summary }) => summary);
+  const slots = new Array(snapshot.indices.length);
+  const seriesByCode = new Map();
+  let full;
+  return {
+    data: snapshot,
+    getFull() {
+      full ??= prepareBody(JSON.stringify(snapshot), JSON_TYPE);
+      return full;
+    },
+    getSlot(slotIndex) {
+      if (!Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= snapshot.indices.length) {
+        return this.getFull();
+      }
+      slots[slotIndex] ??= prepareBody(JSON.stringify({
+        checkedAt: snapshot.checkedAt,
+        tradeDate: snapshot.tradeDate,
+        priceLookbackYears: snapshot.priceLookbackYears,
+        indices: summaries.map((summary, i) => (i === slotIndex ? snapshot.indices[i] : summary)),
+      }), JSON_TYPE);
+      return slots[slotIndex];
+    },
+    getSeries(code) {
+      const cached = seriesByCode.get(code);
+      if (cached) return cached;
+      const index = snapshot.indices.find((item) => item.code === code);
+      if (!index) return null;
+      const prepared = prepareBody(JSON.stringify({
+        checkedAt: snapshot.checkedAt,
+        code: index.code,
+        peHist: index.peHist,
+        peLines: index.peLines,
+        pbHist: index.pbHist,
+        pbLines: index.pbLines,
+        kline: index.kline,
+      }), JSON_TYPE);
+      seriesByCode.set(code, prepared);
+      return prepared;
+    },
+  };
+}
+
+let valuationView = await readFile(VALUATION_SNAPSHOT_CACHE, "utf8")
   .catch(() => readFile(VALUATION_SNAPSHOT, "utf8"))
-  .then((body) => {
-    const snapshot = JSON.parse(body);
-    for (const index of snapshot.indices) {
-      index.pePercentile5 = percentileOf(index.peHist, index.pe, 5);
-    }
-    return JSON.stringify(snapshot);
-  })
+  .then((body) => createValuationView(normalizeValuationSnapshot(body)))
   .catch((error) => {
     if (error.code !== "ENOENT") console.warn("读取本地估值快照失败", error.message);
   });
@@ -289,7 +376,7 @@ async function fetchValuation() {
   if (!items.length) throw new Error("估值快照为空");
   const snapshot = new Map(items.map((item) => [item.index_code, item]));
 
-  const saved = valuationSnapshot ? JSON.parse(valuationSnapshot) : null;
+  const saved = valuationView?.data ?? null;
   const savedPrices = new Map(saved?.priceLookbackYears === PRICE_LOOKBACK_YEARS
     ? saved.indices.map((index) => [index.code, index.kline]) : []);
   const indices = await Promise.all(VALUATION_INDICES.map((index) => fetchValuationIndex(index, snapshot, savedPrices.get(index.dj))));
@@ -300,16 +387,16 @@ async function fetchValuation() {
     priceLookbackYears: PRICE_LOOKBACK_YEARS,
     indices,
   };
-  const body = JSON.stringify(payload);
+  const view = createValuationView(payload);
   const complete = indices.every((index) => index.pe !== null && index.pb !== null
     && index.peHist.length && index.pbHist.length && index.kline.length);
-  const result = { status: indices.some((index) => index.price) ? 200 : 502, body, complete };
+  const result = { status: indices.some((index) => index.price) ? 200 : 502, view, complete };
   if (complete) {
     try {
       await mkdir(VALUATION_CACHE_DIR, { recursive: true });
-      await writeFile(VALUATION_SNAPSHOT_TEMP, body);
+      await writeFile(VALUATION_SNAPSHOT_TEMP, JSON.stringify(payload));
       await rename(VALUATION_SNAPSHOT_TEMP, VALUATION_SNAPSHOT_CACHE);
-      valuationSnapshot = body;
+      valuationView = view;
     } catch (error) {
       console.warn("保存本地估值快照失败", error.message);
     }
@@ -345,20 +432,35 @@ const INFLOW_ETFS = [
 ];
 const INFLOW_COLUMNS = [{ key: "total", name: "合计" }, ...INFLOW_ETFS];
 let inflowData;
-let inflowSnapshot = await readFile(INFLOW_SNAPSHOT, "utf8")
-  .then((text) => {
-    const data = JSON.parse(text);
-    if (data.columns?.length !== INFLOW_COLUMNS.length
-      || !INFLOW_COLUMNS.every(({ key }, index) => data.columns[index].key === key)) return;
-    inflowData = data;
-    return text;
-  })
-  .catch((error) => {
-    if (error.code !== "ENOENT") console.warn("读取本地流入快照失败", error.message);
-  });
 let inflowCache;
 let inflowPending;
 let inflowStatus = { syncing: false, stage: "", error: null, at: null };
+
+function createInflowView(data) {
+  const { rows, amounts, ...slim } = data;
+  return prepareBody(JSON.stringify(slim), JSON_TYPE);
+}
+
+// 列结构与当前口径一致才认，避免旧版快照混进来
+function adoptInflowSnapshot(text) {
+  try {
+    const data = JSON.parse(text);
+    if (data.columns?.length !== INFLOW_COLUMNS.length
+      || !INFLOW_COLUMNS.every(({ key }, index) => data.columns[index].key === key)) return;
+    if (!Array.isArray(data.rows) || !data.rows.length) return;
+    inflowData = data;
+    inflowStatus.at = data.checkedAt ?? null;
+    return createInflowView(data);
+  } catch {
+    return;
+  }
+}
+
+let inflowView = await readFile(INFLOW_SNAPSHOT, "utf8")
+  .then(adoptInflowSnapshot)
+  .catch((error) => {
+    if (error.code !== "ENOENT") console.warn("读取本地流入快照失败", error.message);
+  });
 
 async function sseShareMap(day) {
   const url = `https://query.sse.com.cn/commonQuery.do?${new URLSearchParams({
@@ -474,7 +576,6 @@ function buildSnapshot(rows, calendar) {
       key, name, available: rows.some((row) => Number.isFinite(row.values[key])),
     })),
     rows,
-    amounts: rows.map((row) => ({ date: row.date, values: row.amounts })),
     series: {
       dates,
       close: Object.fromEntries(INFLOW_ETFS.map(({ key }) => [key, chronological.map((row) => row.closes[key])])),
@@ -539,7 +640,7 @@ async function runSync(full = false) {
     await rename(temp, INFLOW_SNAPSHOT);
 
     inflowData = body;
-    inflowSnapshot = text;
+    inflowView = createInflowView(body);
     inflowCache = { at: Date.now() };
     inflowStatus = { syncing: false, stage: "", error: null, at: body.checkedAt };
   } catch (error) {
@@ -558,40 +659,88 @@ function send(res, status, type, body) {
   res.end(body);
 }
 
+function sendPrepared(req, res, status, prepared, { cacheControl = "no-cache", extraHeaders } = {}) {
+  const headers = {
+    "Content-Type": prepared.type,
+    "Cache-Control": cacheControl,
+    ETag: prepared.etag,
+    Vary: "Accept-Encoding",
+    ...extraHeaders,
+  };
+  if (status === 200 && req.headers["if-none-match"] === prepared.etag) {
+    res.writeHead(304, headers);
+    res.end();
+    return;
+  }
+  const accept = String(req.headers["accept-encoding"] ?? "");
+  const useBr = prepared.br && accept.includes("br");
+  const useGzip = !useBr && prepared.gzip && accept.includes("gzip");
+  const payload = useBr ? prepared.br : useGzip ? prepared.gzip : prepared.raw;
+  if (useBr) headers["Content-Encoding"] = "br";
+  if (useGzip) headers["Content-Encoding"] = "gzip";
+  headers["Content-Length"] = payload.length;
+  res.writeHead(status, headers);
+  res.end(payload);
+}
+
 const server = createServer(async (req, res) => {
-  const path = req.url.split("?", 1)[0];
-  const asset = assets.get(path);
+  const url = new URL(req.url, "http://localhost");
+  const path = url.pathname;
+  const asset = assetCache.get(path);
 
   if (req.method === "GET" && path === "/api/data") {
+    const force = url.searchParams.get("force") === "1";
+    if (!force && windCache && Date.now() - windCache.at < windTtlMs()) {
+      sendPrepared(req, res, 200, windCache.prepared);
+      return;
+    }
     pendingRefresh ??= fetchWind().finally(() => { pendingRefresh = undefined; });
-    const { status, body } = await pendingRefresh;
-    send(res, status, "application/json; charset=utf-8", body);
+    const { status, prepared } = await pendingRefresh;
+    sendPrepared(req, res, status, prepared);
     return;
   }
 
   if (req.method === "GET" && path === "/api/valuation/snapshot") {
-    send(res, valuationSnapshot ? 200 : 404, "application/json; charset=utf-8", valuationSnapshot ?? "{}");
+    if (!valuationView) {
+      send(res, 404, JSON_TYPE, "{}");
+      return;
+    }
+    const slotParam = url.searchParams.get("slot");
+    const slotIndex = slotParam === null ? -1 : Number(slotParam);
+    sendPrepared(req, res, 200, valuationView.getSlot(slotIndex));
+    return;
+  }
+
+  if (req.method === "GET" && path === "/api/valuation/series") {
+    const activeView = valuationCache?.view ?? valuationView;
+    const prepared = activeView?.getSeries(url.searchParams.get("code"));
+    if (!prepared) {
+      res.writeHead(404).end();
+      return;
+    }
+    sendPrepared(req, res, 200, prepared);
     return;
   }
 
   if (path === "/api/valuation" && (req.method === "GET" || req.method === "POST")) {
+    const slotParam = url.searchParams.get("slot");
+    const slotIndex = slotParam === null ? -1 : Number(slotParam);
     try {
       const useCache = req.method === "GET" && valuationCache && Date.now() - valuationCache.at < VALUATION_TTL_MS;
-      const { status, body, complete } = useCache ? valuationCache : await refreshValuation();
-      if (complete || !valuationSnapshot) {
-        if (status === 200 && body !== valuationSnapshot) res.setHeader("X-Valuation-Source", "unsaved");
-        send(res, status, "application/json; charset=utf-8", body);
+      const { status, view, complete } = useCache ? valuationCache : await refreshValuation();
+      if (complete || !valuationView) {
+        const extraHeaders = status === 200 && view !== valuationView ? { "X-Valuation-Source": "unsaved" } : undefined;
+        sendPrepared(req, res, status, view.getSlot(slotIndex), { extraHeaders });
         return;
       }
     } catch (error) {
       console.warn("估值请求失败", error.message);
     }
-    if (valuationSnapshot) {
-      res.setHeader("X-Valuation-Source", "snapshot");
-      send(res, 200, "application/json; charset=utf-8", valuationSnapshot);
+    if (valuationView) {
+      sendPrepared(req, res, 200, valuationView.getSlot(slotIndex), { extraHeaders: { "X-Valuation-Source": "snapshot" } });
       return;
     }
-    send(res, 502, "application/json; charset=utf-8", JSON.stringify({
+    send(res, 502, JSON_TYPE, JSON.stringify({
       checkedAt: `${new Date(Date.now() + TZ_OFFSET_MS).toISOString().slice(0, 19)}+08:00`,
       tradeDate: null,
       indices: [],
@@ -601,27 +750,30 @@ const server = createServer(async (req, res) => {
   }
 
   if (req.method === "GET" && path === "/api/inflow/snapshot") {
-    send(res, inflowSnapshot ? 200 : 404, "application/json; charset=utf-8", inflowSnapshot ?? "{}");
+    if (!inflowView) {
+      send(res, 404, JSON_TYPE, "{}");
+      return;
+    }
+    sendPrepared(req, res, 200, inflowView);
     return;
   }
 
   if (req.method === "GET" && path === "/api/inflow") {
     const stale = !inflowCache || Date.now() - inflowCache.at >= INFLOW_TTL_MS;
     if (stale && !inflowPending) refreshInflowInBackground(false);
-    if (!inflowSnapshot) {
-      send(res, 404, "application/json; charset=utf-8", JSON.stringify({ error: "尚无本地快照", status: inflowStatus }));
+    if (!inflowView) {
+      send(res, 404, JSON_TYPE, JSON.stringify({ error: "尚无本地快照", status: inflowStatus }));
       return;
     }
-    res.setHeader("X-Inflow-Source", stale ? "cache-stale" : "cache");
-    send(res, 200, "application/json; charset=utf-8", inflowSnapshot);
+    sendPrepared(req, res, 200, inflowView, { extraHeaders: { "X-Inflow-Source": stale ? "cache-stale" : "cache" } });
     return;
   }
 
   // POST 只在后台启动同步，页面轮询 /api/inflow/status 取进度
   if (req.method === "POST" && path === "/api/inflow") {
-    const full = req.url.includes("full=1");
+    const full = url.searchParams.get("full") === "1";
     refreshInflowInBackground(full);
-    send(res, 202, "application/json; charset=utf-8", JSON.stringify({
+    send(res, 202, JSON_TYPE, JSON.stringify({
       syncing: Boolean(inflowPending),
       days: inflowData?.days ?? 0,
       status: inflowStatus,
@@ -630,7 +782,11 @@ const server = createServer(async (req, res) => {
   }
 
   if (req.method === "GET" && path === "/api/inflow/status") {
-    send(res, 200, "application/json; charset=utf-8", JSON.stringify({
+    if (url.searchParams.get("check") === "1") {
+      const stale = !inflowCache || Date.now() - inflowCache.at >= INFLOW_TTL_MS;
+      if (stale && !inflowPending) refreshInflowInBackground(false);
+    }
+    send(res, 200, JSON_TYPE, JSON.stringify({
       syncing: Boolean(inflowPending),
       stage: inflowStatus.stage,
       error: inflowStatus.error,
@@ -647,12 +803,7 @@ const server = createServer(async (req, res) => {
     return;
   }
 
-  const [file, type] = asset;
-  try {
-    send(res, 200, type, await readFile(new URL(file, import.meta.url)));
-  } catch {
-    res.writeHead(500).end();
-  }
+  sendPrepared(req, res, 200, asset, { cacheControl: "public, max-age=0, must-revalidate" });
 });
 
 server.listen(PORT, HOST, () => {

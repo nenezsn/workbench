@@ -14,6 +14,8 @@ const ZONE_TONE = {
   mid: "var(--muted)", h: "var(--wind)", xh: "var(--wind)", na: "var(--muted)",
 };
 let payload;
+let payloadEtag = null;
+const pendingSeries = new Map();
 // 支持 /valuation#2 这类深链接直接打开某个指数
 const hashSlot = Number.parseInt(location.hash.slice(1), 10);
 let slot = Number.isInteger(hashSlot) && hashSlot >= 0 && hashSlot < tabs.length ? hashSlot : 0;
@@ -341,6 +343,43 @@ function renderCharts(index) {
     : "暂无数据";
 }
 
+async function ensureSeries(slotIndex) {
+  const targetPayload = payload;
+  const index = targetPayload.indices[slotIndex];
+  if (index.kline) {
+    renderCharts(index);
+    return;
+  }
+  const key = `${targetPayload.checkedAt}:${index.code}`;
+  let request = pendingSeries.get(key);
+  if (!request) {
+    request = fetch(`/api/valuation/series?code=${encodeURIComponent(index.code)}`, { cache: "no-cache" })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .finally(() => pendingSeries.delete(key));
+    pendingSeries.set(key, request);
+  }
+  try {
+    const detail = await request;
+    if (payload !== targetPayload) return;
+    Object.assign(index, {
+      peHist: detail.peHist,
+      peLines: detail.peLines,
+      pbHist: detail.pbHist,
+      pbLines: detail.pbLines,
+      kline: detail.kline,
+    });
+    if (slot === slotIndex) renderCharts(index);
+  } catch {
+    if (payload === targetPayload && slot === slotIndex) {
+      refreshStatus.setAttribute("data-error", "");
+      refreshStatus.textContent = "历史序列加载失败，请重试";
+    }
+  }
+}
+
 function select(slotIndex) {
   slot = slotIndex;
   for (const tab of tabs) {
@@ -351,7 +390,7 @@ function select(slotIndex) {
   document.getElementById("valuation-panel").setAttribute("aria-labelledby", tabs[slotIndex].id);
   const index = payload.indices[slotIndex];
   renderSummary(index);
-  renderCharts(index);
+  ensureSeries(slotIndex);
 }
 
 function render(data) {
@@ -383,21 +422,32 @@ async function load(force = false) {
   refreshLabel.textContent = force ? "刷新中…" : "加载中…";
   refreshStatus.removeAttribute("data-error");
   try {
+    const requestedSlot = slot;
     if (!force) {
-      const snapshot = await fetch("/api/valuation/snapshot", { cache: "no-store" });
+      const snapshot = await fetch(`/api/valuation/snapshot?slot=${requestedSlot}`, { cache: "no-store" });
       if (snapshot.ok) {
+        payloadEtag = snapshot.headers.get("ETag");
         render(await snapshot.json());
         refreshStatus.textContent = `本地快照 · 截至 ${payload.tradeDate}`;
       }
     }
-    const response = await fetch("/api/valuation", {
+    const headers = !force && payloadEtag ? { "If-None-Match": payloadEtag } : undefined;
+    const response = await fetch(`/api/valuation?slot=${requestedSlot}`, {
       method: force ? "POST" : "GET",
       cache: "no-store",
+      headers,
       signal: AbortSignal.timeout(90_000),
     });
+    const source = response.headers.get("X-Valuation-Source");
+    if (response.status === 304) {
+      refreshStatus.textContent = source === "snapshot"
+        ? `刷新失败 · 本地快照截至 ${payload.tradeDate}`
+        : `已更新 ${payload.checkedAt.slice(11, 19)}`;
+      return;
+    }
     const data = await response.json();
     if (!response.ok || data.error) throw new Error(data.error ?? `HTTP ${response.status}`);
-    const source = response.headers.get("X-Valuation-Source");
+    payloadEtag = response.headers.get("ETag");
     if (source !== "snapshot" || payload?.checkedAt !== data.checkedAt) render(data);
     const sourceMessage = {
       snapshot: `刷新失败 · 本地快照截至 ${data.tradeDate}`,
@@ -427,9 +477,11 @@ refreshButton.addEventListener("click", () => load(true));
 
 new ResizeObserver(() => {
   if (!payload) return;
+  const index = payload.indices[slot];
+  if (!index.kline) return;
   const width = content.clientWidth;
   // 只在真正需要时重绘：切换了指数，或宽度变化超过 2px
-  if (renderedSlot !== slot || Math.abs(renderedWidth - width) > 2) renderCharts(payload.indices[slot]);
+  if (renderedSlot !== slot || Math.abs(renderedWidth - width) > 2) renderCharts(index);
 }).observe(content);
 
 load();
